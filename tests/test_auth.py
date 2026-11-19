@@ -18,7 +18,7 @@ def test_login_valido_devuelve_el_perfil(cliente, usuario):
 
     assert respuesta.status_code == 200
     assert respuesta.data["username"] == "diego"
-    assert respuesta.data["rol"] == "operador"
+    assert respuesta.data["rol"] == "empleado"
 
 
 def test_login_invalido_no_revela_cual_de_los_dos_fallo(cliente, usuario):
@@ -75,5 +75,7 @@ def test_la_sesion_sobrevive_en_el_cliente(cliente, usuario):
     assert cliente.get("/api/auth/me/").status_code == 200
 
 
-def test_usuario_nuevo_es_operador_por_defecto(usuario):
-    assert usuario.rol == Usuario._meta.get_field("rol").default
+def test_usuario_nuevo_es_empleado_por_defecto(usuario):
+    from core.models import Rol
+
+    assert usuario.rol == Rol.EMPLEADO
