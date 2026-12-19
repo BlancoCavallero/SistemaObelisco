@@ -112,7 +112,7 @@ export default function Inicio() {
 
       <section ref={seccionRef} className={clasesSeccion} aria-label="Catálogo completo">
         <header className="cabecera">
-          <h2>Lo que hay en el local</h2>
+          <h2>Catálogo</h2>
           <p>
             Muebles, electrodomésticos, blanquería y todo lo demás. Lo que ves es lo que está
             disponible hoy.
