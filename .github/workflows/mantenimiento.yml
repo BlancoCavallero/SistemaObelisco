@@ -29,6 +29,8 @@ jobs:
       DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
       DJANGO_SUPERUSER_USERNAME: ${{ secrets.DJANGO_SUPERUSER_USERNAME }}
       ADMIN_CLAVE: ${{ secrets.ADMIN_RESET_PASSWORD }}
+      # Si el secret nuevo no esta, el comando cae a la clave historica.
+      DJANGO_SUPERUSER_PASSWORD: ${{ secrets.DJANGO_SUPERUSER_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
