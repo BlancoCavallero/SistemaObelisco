@@ -144,3 +144,16 @@ publicación sigue siendo decisión del usuario y, por tamaño, va como PR encad
   espera Q4), R24 (subida de imágenes), R26 (baja lógica desde la app), R27 (devolución a
   proveedor), R14 (medir el tiempo de carga), R12 (localidad como entidad) y R7 (roadmap);
   Q3 (consignación) sigue sin responder.
+
+## Review nativo (RDD)
+
+- **L16** (2026-12-19) — `assess` con `baseRef=d01f4fa` da `nativeRisk: high` / `reviewDue: true`,
+  pero el único motivo es `.github/workflows/release.yml` (12 líneas de `4cc6c4f`, del feature
+  anterior: publicar la URL de producción en el release); el resto del candidato no dispara
+  riesgo alto. `review.start` (3 lentes: risk, reliability, readability) fue rechazado en
+  preflight con `lens_context_budget_exceeded`: el candidato (63 archivos, 3.627 líneas, 17
+  commits) no entra en el presupuesto de contexto de los revisores, así que no se creó
+  autoridad de review. Decisión del usuario: **dejarlo así**; el review nativo queda registrado
+  como no corrido y la publicación (push/PR/merge) queda a decisión del usuario. La
+  verificación propia sigue en pie: 354 tests, ruff limpio, `makemigrations --check` sin
+  cambios, `manage.py check` OK y `npm run build` OK.
