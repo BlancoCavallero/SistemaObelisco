@@ -128,3 +128,16 @@ def test_catalogo_publico_sin_profundidad_mantiene_el_formato(usuario, producto)
 
     assert respuesta.status_code == 200
     assert respuesta.data["productos"][0]["medidas"] == "85x90x180"
+
+
+def test_buscar_por_profundidad_filtra_el_que_la_tiene(cliente, tipo, db):
+    color = Color.objects.get(nombre="gris")
+    con = Producto.objects.create(
+        tipo=tipo, color=color, alto_cm=85, ancho_cm=90, largo_cm=180, profundidad_cm=45
+    )
+    Producto.objects.create(tipo=tipo, color=color, alto_cm=85, ancho_cm=90, largo_cm=180)
+
+    respuesta = cliente.get("/api/productos/buscar/?profundidad_cm=45")
+
+    assert respuesta.status_code == 200
+    assert [fila["id"] for fila in respuesta.data] == [con.pk]

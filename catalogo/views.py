@@ -35,6 +35,7 @@ class ProductoBuscarView(generics.ListAPIView):
             ("alto_cm", "alto_cm"),
             ("ancho_cm", "ancho_cm"),
             ("largo_cm", "largo_cm"),
+            ("profundidad_cm", "profundidad_cm"),
         )
         for param, field in exactos:
             value = params.get(param)
