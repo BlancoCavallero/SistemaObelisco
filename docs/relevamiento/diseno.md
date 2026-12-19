@@ -134,14 +134,23 @@ una pantalla mal partida.
 
 ## D-03 · Usuarios, roles y sesión
 
-**Dos roles**, no seis (A24):
+**Tres roles**, no seis (S1, A24):
 
-| | `admin` | `operador` |
-|---|---|---|
-| Cargar entrada, venta, entrega, devolución, carga inicial | sí | sí |
-| Ver stock y clientes | sí | sí |
-| Cambiar parámetros, precios y usuarios | sí | no |
-| Habilitar cuenta corriente y ajustar saldos | sí | no |
+| | `admin` | `jefe` | `empleado` |
+|---|---|---|---|
+| Cargar entrada, vender, entregar, carga inicial, ver stock | sí | sí | sí |
+| Ver el precio de venta y el catálogo | sí | sí | sí |
+| Contar, cargar costos, proveedores, cuentas corrientes, diseño del depósito | sí | sí | no |
+| Vender en cuenta corriente | sí | sí | no |
+| Gestión de usuarios | sí | no | no |
+
+**Hay exactamente un administrador.** Asignar el rol `admin` a otro usuario no duplica ni
+falla: transfiere. El administrador anterior pasa a `jefe` en la misma transacción, y el `admin`
+no puede bajarse su propio rol ni desactivarse, así que el sistema nunca queda sin
+administrador ni con dos. El `jefe` hace todo lo del negocio menos gestionar usuarios (S3);
+el `empleado` carga artículos, vende (efectivo, transferencia o tarjeta) y revisa el stock (S4).
+Crear una categoría, un tipo o un color desde Recepción es parte de operar: si no, la mercadería
+que llega con un rubro nuevo no se podría cargar.
 
 **Sesión persistente de 90 días, renovable, por dispositivo.** Login con identificador corto
 (`diego`, `norberto`) y contraseña de 8 caracteres mínimo, sin reglas de mayúsculas ni símbolos:

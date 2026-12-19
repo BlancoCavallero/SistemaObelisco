@@ -43,9 +43,9 @@ Notas de diseño derivadas (propuesta, validar en implementación):
 | ID | Specs | Ruta | Descripción | Commit |
 |----|-------|------|-------------|--------|
 | T1 | S1-S4 | inline | Rol JEFE en modelo + migración, helpers `puede_administrar`/`puede_gestionar_usuarios`/`puede_operar` | 6e446d8 |
-| T2 | S1-S4, S8 | inline | API de usuarios CRUD bajo `/api/usuarios/` (solo admin): listar, crear, editar rol/nombre, activar/desactivar, resetear contraseña; reglas de admin único | |
+| T2 | S1-S4, S8 | inline | API de usuarios CRUD bajo `/api/usuarios/` (solo admin): listar, crear, editar rol/nombre, activar/desactivar, resetear contraseña; reglas de admin único | 8912c93 |
 | T3 | S1-S4, S8 | inline | Página Usuarios en frontend (`/usuarios`, solo admin visible en menú) | |
-| T4 | S1-S4 | inline | Enforcement por rol en backend: permisos DRF por endpoint (empleado: recepción/venta/depósito; jefe: todo menos usuarios) | |
+| T4 | S1-S4 | inline | Enforcement por rol en backend: permisos DRF por endpoint (empleado: recepción/venta/depósito; jefe: todo menos usuarios) | 83883c3 |
 | T5 | S1-S4 | inline | Frontend: ocultar/bloquear rutas según rol, menú por rol, perfil con rol | |
 | T6 | S5 | inline | Modelo `Color` + migración de datos desde COLORES, `Producto.color` a FK, endpoint GET/POST `/api/colores/` (admin/jefe crean), tests | |
 | T7 | S5 | inline | UI: alta de color y categoría/tipo en línea desde Recepción y sección de gestión | |
@@ -76,3 +76,18 @@ Notas de diseño derivadas (propuesta, validar en implementación):
   ya estaba en `.gitignore` (121 MB contra el guard de CI de 5 MB y el límite de 100 MB de
   GitHub). Quedan en el árbol de trabajo, fuera de git. El alcance del negocio está validado:
   "el alcance del negocio ya esta validado" → R8 deja de estar bloqueada.
+- **L7** (2026-12-19) — T2 commiteada (`8912c93`) con la suite verde (277) y ruff limpio. Lint
+  de paso: `70a7fc9` arregla dos hallazgos de ruff que venían de T1.
+
+**Slice 1 cerrado en `626d42e`** (T1, T2, más el `ci:` que quedaba de R15): 5 commits,
+526 líneas contra `origin/main`, pasado el límite de ~400. Antes de seguir se registra el
+corte: el próximo slice arranca en T3 y no lleva más cambios de backend de usuarios.
+- **L8** (2026-12-19) — T4 commiteada (`83883c3`), 328 tests verdes. Dos decisiones de
+  interpretación que no son permiso de endpoint y quedan en la vista: (a) vender en cuenta
+  corriente es del admin o del jefe → el empleado recibe 403 (S4: vende, pero las cuentas
+  corrientes quedan fuera de su alcance, igual que la pantalla de Cuentas); (b) crear
+  categoría, tipo o color desde Recepción lo puede hacer cualquiera que opere, porque T7 pide
+  alta en línea desde Recepción y S5 pide que agregar un rubro no sea un bloqueo (si no, el
+  empleado que recibe una línea nueva tendría que inventar un rubro existente).
+
+**Slice 2 cerrado en `83883c3`** (T4). Próximo slice: T3 + T5 (frontend de usuarios y por rol).

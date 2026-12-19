@@ -29,7 +29,7 @@ movimientos.
 | 5 | Distinguir *en caja* de *armado* | Un placard en caja no es exhibible ni entregable | S10, A12, O25 |
 | 6 | Generar el documento/lista para que el responsable o el contador facturen | Fase 1: "proveeremos los medios para que ellos puedan facturar de manera sencilla" | S16, S14, D2 |
 | 7 | Registrar la salida: venta, entrega, armado, devolución | Sin salida el conteo no explica ninguna diferencia: sólo cuenta lo que entró | A1, A13, A18 |
-| 8 | Un usuario por empleado, sesión persistente, dos roles como máximo | Sin autor registrado no hay trazabilidad, y sin trazabilidad un conteo no se puede auditar ni corregir | S39, A20, A24, A25 |
+| 8 | Un usuario por empleado, sesión persistente, tres roles: administrador (único), jefe y empleado | Sin autor registrado no hay trazabilidad, y sin trazabilidad un conteo no se puede auditar ni corregir | S39, A20, A24, A25, S1 |
 
 Los movimientos del punto 7 son el mínimo que la sección 2 demuestra que se puede capturar
 sin agregar tareas. No incluyen precios, cuotas ni rutas: cada uno de esos es alcance de R9,
@@ -45,7 +45,7 @@ R11 y R10, no del MVP.
 | Número de serie por unidad | "si son iguales simplemente hay stock del mismo producto": la identidad es por producto | A19, S24, O61 |
 | Reportes de rotación o márgenes | No hay histórico que reportar, y el volumen de ventas se retiró como pregunta | D3, O43 |
 | Venta online | Expectativa sin fecha ni decisión: condiciona el diseño, no el entregable | S2, O32 |
-| Permisos finos por empleado | Dos roles alcanzan; un rol por persona es una lista de nombres disfrazada de permisos | A24, O77 |
+| Permisos finos por empleado | Tres roles alcanzan (S1: administrador único, jefe, empleado); permisos por persona siguen siendo una lista de nombres disfrazada de permisos | A24, O77, S1 |
 | Ubicación obligatoria al recibir | El depósito hoy no está organizado; si ubicar es requisito, el conteo no se hace | A15, O49 |
 
 Consecuencia aceptada del MVP: el stock **no va a cerrar** contra el conteo mientras exista
