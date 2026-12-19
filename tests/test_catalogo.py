@@ -4,7 +4,7 @@ import pytest
 from django.core.exceptions import FieldDoesNotExist
 from django.db import IntegrityError, transaction
 
-from catalogo.models import Producto
+from catalogo.models import Color, Producto
 
 
 def test_nombre_producto_es_derivado(producto):
@@ -14,18 +14,25 @@ def test_nombre_producto_es_derivado(producto):
 
 
 def test_nombre_incluye_modelo_solo_si_existe(tipo):
+    negro = Color.objects.get(nombre="negro")
     sin_modelo = Producto.objects.create(
-        tipo=tipo, color="negro", alto_cm=80, ancho_cm=90, largo_cm=190
+        tipo=tipo, color=negro, alto_cm=80, ancho_cm=90, largo_cm=190
     )
     con_modelo = Producto.objects.create(
-        tipo=tipo, color="negro", alto_cm=80, ancho_cm=90, largo_cm=200, modelo="Nordico"
+        tipo=tipo, color=negro, alto_cm=80, ancho_cm=90, largo_cm=200, modelo="Nordico"
     )
     assert "Nordico" not in sin_modelo.nombre
     assert con_modelo.nombre.endswith("Nordico")
 
 
 def test_no_se_puede_duplicar_el_mismo_producto(tipo):
-    datos = dict(tipo=tipo, color="gris", alto_cm=85, ancho_cm=90, largo_cm=180)
+    datos = dict(
+        tipo=tipo,
+        color=Color.objects.get(nombre="gris"),
+        alto_cm=85,
+        ancho_cm=90,
+        largo_cm=180,
+    )
     Producto.objects.create(**datos)
     with pytest.raises(IntegrityError), transaction.atomic():
         Producto.objects.create(**datos)

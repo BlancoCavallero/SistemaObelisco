@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type Perfil } from "../api";
+import Barra from "../components/Barra";
 
 type Cliente = { id: number; nombre: string; ciudad: string; habilitado_cuenta_corriente: boolean };
 type Cuenta = Awaited<ReturnType<typeof api.cuentaDe>>;
@@ -71,12 +72,7 @@ export default function Cuentas({ perfil, onSalir }: { perfil: Perfil; onSalir: 
 
   return (
     <div className="contenedor estrecho">
-      <nav className="barra">
-        <a href="/venta" className="link-fino">Cobrar</a>
-        <a href="/deposito" className="link-fino">Depósito</a>
-        <span>{perfil.nombre}</span>
-        <button className="link-fino" onClick={onSalir}>Salir</button>
-      </nav>
+      <Barra perfil={perfil} onSalir={onSalir} />
 
       <header className="cabecera">
         <h1>Cuentas</h1>

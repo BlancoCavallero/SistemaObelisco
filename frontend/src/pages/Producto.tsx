@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type Perfil, type Producto } from "../api";
+import Barra from "../components/Barra";
 
 type Movimiento = {
   id: number;
@@ -65,12 +66,7 @@ export default function Producto({ perfil, onSalir }: { perfil: Perfil; onSalir:
 
   return (
     <div className="contenedor estrecho">
-      <nav className="barra">
-        <a href="/deposito" className="link-fino">Depósito</a>
-        <a href="/venta" className="link-fino">Cobrar</a>
-        <span>{perfil.nombre}</span>
-        <button className="link-fino" onClick={onSalir}>Salir</button>
-      </nav>
+      <Barra perfil={perfil} onSalir={onSalir} />
 
       {error ? (
         <p className="error" role="alert">{error}</p>

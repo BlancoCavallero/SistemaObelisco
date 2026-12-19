@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type Perfil, type Producto } from "../api";
+import Barra from "../components/Barra";
 
 type FilaStock = {
   producto: number;
@@ -164,13 +165,7 @@ export default function Deposito({ perfil, onSalir }: { perfil: Perfil; onSalir:
 
   return (
     <div className="contenedor estrecho">
-      <nav className="barra">
-        <a href="/venta" className="link-fino">Cobrar</a>
-        <a href="/recepcion" className="link-fino">Recibir</a>
-        <a href="/conteo" className="link-fino">Contar</a>
-        <span>{perfil.nombre}</span>
-        <button className="link-fino" onClick={onSalir}>Salir</button>
-      </nav>
+      <Barra perfil={perfil} onSalir={onSalir} />
 
       <header className="cabecera">
         <h1>Depósito</h1>

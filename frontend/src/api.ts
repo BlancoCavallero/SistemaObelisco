@@ -92,9 +92,13 @@ export const api = {
     enviar<Perfil>("/api/auth/login/", { username, password }),
   logout: () => enviar<void>("/api/auth/logout/", {}),
   categorias: () => pedir<Categoria[]>("/api/categorias/"),
+  crearCategoria: (nombre: string) => enviar<Categoria>("/api/categorias/", { nombre }),
   tipos: (categoria?: number) =>
     pedir<Tipo[]>(`/api/tipos/${categoria ? `?categoria=${categoria}` : ""}`),
+  crearTipo: (categoria: number, nombre: string) =>
+    enviar<Tipo>("/api/tipos/", { categoria, nombre }),
   colores: () => pedir<Color[]>("/api/colores/"),
+  crearColor: (etiqueta: string) => enviar<Color>("/api/colores/", { etiqueta }),
   catalogo: (categoria?: string) =>
     pedir<Catalogo>(`/api/catalogo/${categoria ? `?categoria=${encodeURIComponent(categoria)}` : ""}`),
   buscar: (filtros: Record<string, string | number>) => {
@@ -226,4 +230,19 @@ export const api = {
   ventasPendientes: () => pedir<{ ventas: VentaPendiente[] }>("/api/ventas/pendientes/"),
   entregarVenta: (id: number) =>
     enviar<{ venta: number; lineas: number }>(`/api/ventas/${id}/entregar/`, {}),
+  usuarios: () => pedir<Usuario[]>("/api/usuarios/"),
+  crearUsuario: (datos: { username: string; password: string; nombre?: string; rol: string }) =>
+    enviar<Usuario>("/api/usuarios/", datos),
+  editarUsuario: (
+    id: number,
+    datos: { nombre?: string; rol?: string; activo?: boolean; password?: string },
+  ) => parchear<Usuario>(`/api/usuarios/${id}/`, datos),
+};
+
+export type Usuario = {
+  id: number;
+  username: string;
+  nombre: string;
+  rol: string;
+  activo: boolean;
 };

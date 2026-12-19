@@ -10,20 +10,42 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.permissions import GestionaNegocio, Opera
+
 from .models import Cliente, CuentaMovimiento, Venta
 from .serializers import ClienteSerializer, VentaSerializer
 from .services import marcar_entrega, registrar_pago, saldo_de, vencido_de
 
 
 class VentaListCreateView(generics.ListCreateAPIView):
+    permission_classes = [Opera]
     queryset = Venta.objects.select_related("cliente").prefetch_related("lineas__producto")
     serializer_class = VentaSerializer
+
+    def create(self, request, *args, **kwargs):
+        # Selling on credit is a business decision, not a counter one: an empleado
+        # charges cash, transfer or card, but does not open debt in a customer account.
+        if request.data.get("medio_pago") == "cuenta_corriente" and not (
+            request.user.puede_gestionar_negocio()
+        ):
+            return Response(
+                {"detail": "Solo el administrador o el jefe venden en cuenta corriente."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        return super().create(request, *args, **kwargs)
 
 
 class ClienteViewSet(viewsets.ModelViewSet):
     queryset = Cliente.objects.filter(activo=True)
     serializer_class = ClienteSerializer
     pagination_class = None
+
+    def get_permissions(self):
+        # The counter picks a customer when selling; balances, debts and payments are
+        # business: only the administrator and the jefe read and move them.
+        if self.action == "list":
+            return [Opera()]
+        return [GestionaNegocio()]
 
     @action(detail=True, methods=["get"])
     def cuenta(self, _request, pk=None):
@@ -107,6 +129,8 @@ def _pendiente(venta):
 class VentasPendientesView(APIView):
     """Ventas confirmadas con mercaderia que todavia no salio del deposito."""
 
+    permission_classes = [GestionaNegocio]
+
     def get(self, _request):
         ventas = (
             Venta.objects.filter(confirmada=True, lineas__entregada=False)
@@ -120,6 +144,9 @@ class VentasPendientesView(APIView):
 
 class EntregarVentaView(APIView):
     """Marcar la entrega: cierra lineas y no toca el stock (D-07)."""
+
+    permission_classes = [GestionaNegocio]
+
 
     def post(self, _request, pk):
         venta = get_object_or_404(Venta, pk=pk)

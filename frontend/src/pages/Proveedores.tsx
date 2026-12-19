@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type Perfil } from "../api";
+import Barra from "../components/Barra";
 
 type Proveedor = {
   id: number;
@@ -82,12 +83,7 @@ export default function Proveedores({ perfil, onSalir }: { perfil: Perfil; onSal
 
   return (
     <div className="contenedor estrecho">
-      <nav className="barra">
-        <a href="/precios" className="link-fino">Costos</a>
-        <a href="/recepcion" className="link-fino">Recibir</a>
-        <span>{perfil.nombre}</span>
-        <button className="link-fino" onClick={onSalir}>Salir</button>
-      </nav>
+      <Barra perfil={perfil} onSalir={onSalir} />
 
       <header className="cabecera">
         <h1>Proveedores</h1>

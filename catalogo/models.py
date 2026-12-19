@@ -5,23 +5,19 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.db import models
 from django.utils import timezone
 
-COLORES = [
-    ("blanco", "Blanco"),
-    ("negro", "Negro"),
-    ("gris", "Gris"),
-    ("beige", "Beige"),
-    ("marron", "Marron"),
-    ("natural", "Natural"),
-    ("rojo", "Rojo"),
-    ("azul", "Azul"),
-    ("verde", "Verde"),
-    ("celeste", "Celeste"),
-    ("bordo", "Bordo"),
-    ("rosa", "Rosa"),
-    ("amarillo", "Amarillo"),
-    ("turquesa", "Turquesa"),
-    ("multicolor", "Multicolor"),
-]
+
+class Color(models.Model):
+    nombre = models.CharField(max_length=32, unique=True)
+    etiqueta = models.CharField(max_length=64)
+    activo = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["etiqueta"]
+        verbose_name = "color"
+        verbose_name_plural = "colores"
+
+    def __str__(self):
+        return self.etiqueta
 
 
 class Categoria(models.Model):
@@ -62,22 +58,38 @@ class Producto(models.Model):
     """
 
     tipo = models.ForeignKey(TipoProducto, on_delete=models.PROTECT, related_name="productos")
-    color = models.CharField(max_length=32, choices=COLORES)
+    color = models.ForeignKey(Color, on_delete=models.PROTECT, related_name="productos")
     alto_cm = models.PositiveSmallIntegerField()
     ancho_cm = models.PositiveSmallIntegerField()
     largo_cm = models.PositiveSmallIntegerField()
+    profundidad_cm = models.PositiveSmallIntegerField(null=True, blank=True)
     modelo = models.CharField(max_length=64, blank=True, default="")
     activo = models.BooleanField(default=True)
     creado_en = models.DateTimeField(auto_now_add=True)
     actualizado_en = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["tipo__nombre", "color"]
+        ordering = ["tipo__nombre", "color__etiqueta"]
         constraints = [
             models.UniqueConstraint(
-                fields=["tipo", "color", "alto_cm", "ancho_cm", "largo_cm", "modelo"],
+                fields=[
+                    "tipo",
+                    "color",
+                    "alto_cm",
+                    "ancho_cm",
+                    "largo_cm",
+                    "profundidad_cm",
+                    "modelo",
+                ],
                 name="producto_atributos_unicos",
-            )
+            ),
+            # En SQL dos NULL son distintos: sin esta variante, dos productos sin
+            # profundidad podrian duplicarse y partir el stock en dos.
+            models.UniqueConstraint(
+                fields=["tipo", "color", "alto_cm", "ancho_cm", "largo_cm", "modelo"],
+                condition=models.Q(profundidad_cm__isnull=True),
+                name="producto_atributos_unicos_sin_profundidad",
+            ),
         ]
         verbose_name = "producto"
         verbose_name_plural = "productos"
@@ -87,14 +99,17 @@ class Producto(models.Model):
 
     @property
     def nombre(self):
-        partes = [self.tipo.nombre, self.get_color_display(), self.medidas]
+        partes = [self.tipo.nombre, self.color.etiqueta, self.medidas]
         if self.modelo.strip():
             partes.append(self.modelo.strip())
         return " - ".join(partes)
 
     @property
     def medidas(self):
-        return f"{self.alto_cm}x{self.ancho_cm}x{self.largo_cm}"
+        base = f"{self.alto_cm}x{self.ancho_cm}x{self.largo_cm}"
+        if self.profundidad_cm is not None:
+            return f"{base}x{self.profundidad_cm}"
+        return base
 
     def costo_vigente(self, fecha=None):
         """Factory list cost in effect on `fecha` (default: today), or None."""

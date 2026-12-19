@@ -55,9 +55,15 @@ def test_venta_en_efectivo_descuenta_stock(usuario, stock):
 
 
 def test_un_juego_es_una_venta_con_varias_lineas(usuario, stock, tipo, producto):
-    from catalogo.models import Producto
+    from catalogo.models import Color, Producto
 
-    mesa = Producto.objects.create(tipo=tipo, color="negro", alto_cm=75, ancho_cm=90, largo_cm=150)
+    mesa = Producto.objects.create(
+        tipo=tipo,
+        color=Color.objects.get(nombre="negro"),
+        alto_cm=75,
+        ancho_cm=90,
+        largo_cm=150,
+    )
     Movimiento.objects.create(producto=mesa, usuario=usuario, cantidad=2, tipo="entrada_compra")
 
     venta = _venta(usuario)

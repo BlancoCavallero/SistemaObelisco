@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type FilaConteo, type Perfil, type VentaPendiente } from "../api";
+import Barra from "../components/Barra";
 
 export default function Conteo({ perfil, onSalir }: { perfil: Perfil; onSalir: () => void }) {
   const [texto, setTexto] = useState("");
@@ -102,12 +103,7 @@ export default function Conteo({ perfil, onSalir }: { perfil: Perfil; onSalir: (
 
   return (
     <div className="contenedor estrecho">
-      <nav className="barra">
-        <a href="/deposito" className="link-fino">Depósito</a>
-        <a href="/venta" className="link-fino">Cobrar</a>
-        <span>{perfil.nombre}</span>
-        <button className="link-fino" onClick={onSalir}>Salir</button>
-      </nav>
+      <Barra perfil={perfil} onSalir={onSalir} />
 
       <header className="cabecera">
         <h1>Conteo</h1>

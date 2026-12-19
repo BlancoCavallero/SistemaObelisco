@@ -2,11 +2,18 @@
 
 Estado al 2025-11-18. **De 18 preguntas quedan 4**, y solo **2 pueden invalidar el diseño**.
 
+> **Actualización 2026-12-19.** Quedan abiertas **Q3** (consignación) y **Q4** (qué datos usa
+> el contador). Q1 se respondió con D12 (pedido a medida, fuera del MVP), Q2 con D13 (juegos
+> sin precio propio) y Q5 con A14: el salón es una ubicación más, y el segundo local es de
+> exhibición sin atención (R28). Las 10 decisiones de la sección 2 están tomadas e
+> implementadas; siguen parciales R24 (subida de imágenes), R26 (baja lógica desde la app) y
+> R27 (devolución a proveedor). Ver `odd/tasks/sistema-obelisco.md`.
+
 ---
 
 ## 1. Las preguntas que faltan
 
-### Q1 — Placares y amoblamientos de cocina · **puede invalidar el diseño**
+### Q1 — Placares y amoblamientos de cocina · **respondida** (D12)
 
 > **"Los placares y las cocinas que venden: ¿los compran ya armados a un fabricante, le encargan
 > a un fabricante que los haga con las medidas del cliente, o los arman ustedes acá?"**
@@ -28,7 +35,7 @@ modelo de catálogo. **Es la única pregunta que no conviene dejar abierta.**
 
 ---
 
-### Q2 — Juegos y combos · **puede invalidar el diseño**
+### Q2 — Juegos y combos · **respondida** (D13)
 
 > **"¿Venden juegos? Por ejemplo un living de 3 cuerpos o un comedor de 6 sillas. Si los venden,
 > ¿el precio es del juego completo o de cada pieza? ¿Y pueden vender una pieza sola?"**
@@ -84,7 +91,7 @@ cual el sistema no ahorra nada en ese punto.
 
 ---
 
-### Q5 — Exhibición · **30 segundos, decisión menor**
+### Q5 — Exhibición · **respondida**: el salón es una ubicación más (A14)
 
 > **"¿Necesitás saber qué está exhibido en el salón y qué está guardado en el depósito, o el
 > salón es simplemente otro lugar donde hay mercadería?"**
@@ -99,6 +106,8 @@ el modelo ya soporta (A14).
 ---
 
 ## 2. Falta decidir (mío, 10 — todas desbloqueadas)
+
+Todas decididas e implementadas al 2026-12-19.
 
 1. Parámetros configurables: margen por rubro (10%), descuento efectivo (5%), % de armado, plazo
    de devolución (15 días), localidades.

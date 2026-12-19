@@ -7,13 +7,19 @@ from django.utils import timezone
 
 class Rol(models.TextChoices):
     ADMIN = "admin", "Administracion"
-    OPERADOR = "operador", "Operacion"
+    JEFE = "jefe", "Jefatura"
+    EMPLEADO = "empleado", "Empleado"
 
 
 class Usuario(AbstractUser):
-    """One user per employee. Never deleted: deactivation keeps history intact."""
+    """One user per employee. Never deleted: deactivation keeps history intact.
 
-    rol = models.CharField(max_length=16, choices=Rol.choices, default=Rol.OPERADOR)
+    There is exactly one active administrator: the account that can manage users.
+    Jefes run the business (everything but user management); empleados load stock,
+    sell and review stock.
+    """
+
+    rol = models.CharField(max_length=16, choices=Rol.choices, default=Rol.EMPLEADO)
 
     class Meta:
         verbose_name = "usuario"
@@ -24,6 +30,18 @@ class Usuario(AbstractUser):
 
     def puede_administrar(self):
         return self.rol == Rol.ADMIN
+
+    def puede_gestionar_usuarios(self):
+        """Only the administrator creates, edits and deactivates accounts."""
+        return self.rol == Rol.ADMIN
+
+    def puede_gestionar_negocio(self):
+        """Prices, suppliers, customer accounts, counts and parameters: admin and jefe."""
+        return self.rol in (Rol.ADMIN, Rol.JEFE)
+
+    def puede_operar(self):
+        """Load articles, sell and review stock: every staff role."""
+        return self.rol in (Rol.ADMIN, Rol.JEFE, Rol.EMPLEADO)
 
 
 class Parametro(models.Model):

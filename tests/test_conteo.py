@@ -20,14 +20,14 @@ Dos reglas sostienen que el ajuste no invente datos:
 import pytest
 from rest_framework.test import APIClient
 
-from catalogo.models import Producto
+from catalogo.models import Color, Producto
 from inventario.models import Movimiento
 
 
 @pytest.fixture
-def cliente(usuario):
+def cliente(jefe):
     api = APIClient()
-    api.force_authenticate(user=usuario)
+    api.force_authenticate(user=jefe)
     return api
 
 
@@ -80,7 +80,7 @@ def test_la_hoja_incluye_articulos_sin_movimientos(cliente, usuario, producto):
 def test_la_hoja_excluye_articulos_dados_de_baja(cliente, usuario, producto):
     Producto.objects.create(
         tipo=producto.tipo,
-        color="negro",
+        color=Color.objects.get(nombre="negro"),
         alto_cm=10,
         ancho_cm=10,
         largo_cm=10,
@@ -123,7 +123,7 @@ def test_la_busqueda_acepta_el_id_visible(cliente, usuario, producto):
 # --- registrar el conteo -----------------------------------------------------
 
 
-def test_contar_de_menos_registra_un_ajuste_negativo(cliente, usuario, producto):
+def test_contar_de_menos_registra_un_ajuste_negativo(cliente, jefe, usuario, producto):
     _mov(producto, usuario, 5)
 
     respuesta = _contar(cliente, producto, 3, 5, motivo="Se rompieron dos")
@@ -138,7 +138,7 @@ def test_contar_de_menos_registra_un_ajuste_negativo(cliente, usuario, producto)
     assert ajuste.cantidad == -2
     assert ajuste.estado == "listo"
     assert ajuste.motivo == "Se rompieron dos"
-    assert ajuste.usuario == usuario
+    assert ajuste.usuario == jefe
     assert Movimiento.objects.count() == 2
 
 

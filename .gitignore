@@ -11,5 +11,5 @@ frontend/dist/
 .pytest_cache/
 
 # Catalogos de fabrica: material de referencia de 100+ MB, no va al repo.
-# Siguen en el arbol de trabajo, ignorados.
+# Viven en el arbol de trabajo (docs/catalogos/), ignorados por git.
 docs/catalogos/

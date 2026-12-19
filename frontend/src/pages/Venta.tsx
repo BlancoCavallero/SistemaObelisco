@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type Perfil, type Producto } from "../api";
+import Barra from "../components/Barra";
+import { puedeGestionarNegocio } from "../roles";
 
 type Linea = { producto: Producto; cantidad: number };
 type Medio = "efectivo" | "transferencia" | "tarjeta" | "cuenta_corriente";
@@ -17,6 +19,9 @@ function pesos(valor: number): string {
 }
 
 export default function Venta({ perfil, onSalir }: { perfil: Perfil; onSalir: () => void }) {
+  // El empleado vende, pero la cuenta corriente es de admin y jefe (el backend da 403).
+  const manejaCuentas = puedeGestionarNegocio(perfil);
+  const medios = manejaCuentas ? MEDIOS : MEDIOS.filter((m) => m.valor !== "cuenta_corriente");
   const [busqueda, setBusqueda] = useState("");
   const [resultados, setResultados] = useState<Producto[]>([]);
   const [lineas, setLineas] = useState<Linea[]>([]);
@@ -28,8 +33,9 @@ export default function Venta({ perfil, onSalir }: { perfil: Perfil; onSalir: ()
   const [ocupado, setOcupado] = useState(false);
 
   useEffect(() => {
+    if (!manejaCuentas) return;
     api.clientes().then(setClientes).catch(() => setClientes([]));
-  }, []);
+  }, [manejaCuentas]);
 
   useEffect(() => {
     const texto = busqueda.trim();
@@ -99,11 +105,7 @@ export default function Venta({ perfil, onSalir }: { perfil: Perfil; onSalir: ()
 
   return (
     <div className="contenedor estrecho">
-      <nav className="barra">
-        <a href="/recepcion" className="link-fino">Cargar mercadería</a>
-        <span>{perfil.nombre}</span>
-        <button className="link-fino" onClick={onSalir}>Salir</button>
-      </nav>
+      <Barra perfil={perfil} onSalir={onSalir} />
 
       <header className="cabecera">
         <h1>Cobrar</h1>
@@ -174,23 +176,25 @@ export default function Venta({ perfil, onSalir }: { perfil: Perfil; onSalir: ()
           <label>
             Forma de pago
             <select value={medio} onChange={(e) => setMedio(e.target.value as Medio)}>
-              {MEDIOS.map((m) => (
+              {medios.map((m) => (
                 <option key={m.valor} value={m.valor}>{m.etiqueta}</option>
               ))}
             </select>
           </label>
 
-          <label>
-            Cliente {medio === "cuenta_corriente" ? "(obligatorio)" : "(opcional)"}
-            <select value={cliente} onChange={(e) => setCliente(e.target.value ? Number(e.target.value) : "")}>
-              <option value="">Consumidor final</option>
-              {clientes
-                .filter((c) => medio !== "cuenta_corriente" || c.habilitado_cuenta_corriente)
-                .map((c) => (
-                  <option key={c.id} value={c.id}>{c.nombre} — {c.ciudad}</option>
-                ))}
-            </select>
-          </label>
+          {manejaCuentas && (
+            <label>
+              Cliente {medio === "cuenta_corriente" ? "(obligatorio)" : "(opcional)"}
+              <select value={cliente} onChange={(e) => setCliente(e.target.value ? Number(e.target.value) : "")}>
+                <option value="">Consumidor final</option>
+                {clientes
+                  .filter((c) => medio !== "cuenta_corriente" || c.habilitado_cuenta_corriente)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>{c.nombre} — {c.ciudad}</option>
+                  ))}
+              </select>
+            </label>
+          )}
 
           <p className="total">Total {pesos(total)}</p>
 

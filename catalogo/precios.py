@@ -3,9 +3,12 @@
 from decimal import Decimal
 
 from django.db import transaction
+from django.shortcuts import get_object_or_404
 from rest_framework import serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from core.permissions import GestionaNegocio
 
 from .models import PrecioLista, Producto
 from .serializers import ProductoSerializer
@@ -35,6 +38,8 @@ class CargaPreciosView(APIView):
     unknown half of the catalogue is priced with the old cost. So the whole batch is
     validated and written inside one transaction.
     """
+
+    permission_classes = [GestionaNegocio]
 
     def post(self, request):
         serializer = CargaPreciosSerializer(data=request.data)
@@ -70,13 +75,17 @@ class CargaPreciosView(APIView):
 class FaltantesView(APIView):
     """Products with no cost at all: they cannot be sold until priced."""
 
+    permission_classes = [GestionaNegocio]
+
     def get(self, _request):
         productos = Producto.objects.filter(activo=True, precios_lista__isnull=True)
         return Response(ProductoSerializer(productos, many=True).data)
 
 
 class HistorialPreciosView(APIView):
+    permission_classes = [GestionaNegocio]
+
     def get(self, _request, pk):
-        producto = Producto.objects.get(pk=pk)
+        producto = get_object_or_404(Producto, pk=pk)
         precios = producto.precios_lista.order_by("-vigente_desde")
         return Response(PrecioListaSerializer(precios, many=True).data)

@@ -19,11 +19,11 @@ class CatalogoPublicoView(APIView):
 
     def get(self, request):
         productos = (
-            Producto.objects.select_related("tipo__categoria")
+            Producto.objects.select_related("tipo__categoria", "color")
             .filter(activo=True)
             .annotate(stock=Sum("movimientos__cantidad"))
             .filter(stock__gt=0)
-            .order_by("tipo__categoria__nombre", "tipo__nombre", "color")
+            .order_by("tipo__categoria__nombre", "tipo__nombre", "color__etiqueta")
         )
 
         categoria = request.query_params.get("categoria")
@@ -48,7 +48,7 @@ class CatalogoPublicoView(APIView):
 
     def _todos_disponibles(self):
         return (
-            Producto.objects.select_related("tipo__categoria")
+            Producto.objects.select_related("tipo__categoria", "color")
             .filter(activo=True)
             .annotate(stock=Sum("movimientos__cantidad"))
             .filter(stock__gt=0)
@@ -62,7 +62,7 @@ class CatalogoPublicoView(APIView):
             "nombre": producto.nombre,
             "categoria": producto.tipo.categoria.nombre,
             "tipo": producto.tipo.nombre,
-            "color": producto.get_color_display(),
+            "color": producto.color.etiqueta,
             "medidas": producto.medidas,
             "stock": producto.stock,
             "imagen": imagen.archivo.url if imagen and imagen.archivo else None,

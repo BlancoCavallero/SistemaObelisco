@@ -2,7 +2,18 @@
 
 from rest_framework import serializers, viewsets
 
+from core.permissions import GestionaNegocio, Opera
+
 from .models import Almacen, Posicion, Sector
+
+
+class DisenoDelDeposito(viewsets.ModelViewSet):
+    """Reading the layout is part of operating; changing it is a business decision."""
+
+    def get_permissions(self):
+        if self.action in ("list", "retrieve"):
+            return [Opera()]
+        return [GestionaNegocio()]
 
 
 class AlmacenSerializer(serializers.ModelSerializer):
@@ -32,13 +43,13 @@ class PosicionSerializer(serializers.ModelSerializer):
         return f"{posicion.sector.almacen.codigo}/{posicion.sector.codigo}/{posicion.codigo}"
 
 
-class AlmacenViewSet(viewsets.ModelViewSet):
+class AlmacenViewSet(DisenoDelDeposito):
     queryset = Almacen.objects.all()
     serializer_class = AlmacenSerializer
     pagination_class = None
 
 
-class SectorViewSet(viewsets.ModelViewSet):
+class SectorViewSet(DisenoDelDeposito):
     serializer_class = SectorSerializer
     pagination_class = None
 
@@ -48,7 +59,7 @@ class SectorViewSet(viewsets.ModelViewSet):
         return queryset.filter(almacen_id=almacen) if almacen else queryset
 
 
-class PosicionViewSet(viewsets.ModelViewSet):
+class PosicionViewSet(DisenoDelDeposito):
     serializer_class = PosicionSerializer
     pagination_class = None
 

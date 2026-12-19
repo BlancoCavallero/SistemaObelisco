@@ -13,7 +13,14 @@ from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from catalogo.models import Categoria, ImagenProducto, PrecioLista, Producto, TipoProducto
+from catalogo.models import (
+    Categoria,
+    Color,
+    ImagenProducto,
+    PrecioLista,
+    Producto,
+    TipoProducto,
+)
 from core.models import Usuario
 from inventario.models import Almacen, Movimiento, Posicion
 from ventas.models import Cliente
@@ -104,9 +111,12 @@ class Command(BaseCommand):
         for categoria_nombre, tipo_nombre, color, alto, ancho, largo, costo in ARTICULOS:
             categoria, _ = Categoria.objects.get_or_create(nombre=categoria_nombre)
             tipo, _ = TipoProducto.objects.get_or_create(categoria=categoria, nombre=tipo_nombre)
+            color_obj, _ = Color.objects.get_or_create(
+                nombre=color, defaults={"etiqueta": color.capitalize()}
+            )
             producto, nuevo = Producto.objects.get_or_create(
                 tipo=tipo,
-                color=color,
+                color=color_obj,
                 alto_cm=alto,
                 ancho_cm=ancho,
                 largo_cm=largo,

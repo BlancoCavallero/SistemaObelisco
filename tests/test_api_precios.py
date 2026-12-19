@@ -14,17 +14,23 @@ from catalogo.models import PrecioLista
 
 
 @pytest.fixture
-def cliente(usuario):
+def cliente(jefe):
     api = APIClient()
-    api.force_authenticate(user=usuario)
+    api.force_authenticate(user=jefe)
     return api
 
 
 @pytest.fixture
 def otro_producto(tipo):
-    from catalogo.models import Producto
+    from catalogo.models import Color, Producto
 
-    return Producto.objects.create(tipo=tipo, color="negro", alto_cm=80, ancho_cm=80, largo_cm=150)
+    return Producto.objects.create(
+        tipo=tipo,
+        color=Color.objects.get(nombre="negro"),
+        alto_cm=80,
+        ancho_cm=80,
+        largo_cm=150,
+    )
 
 
 def test_cargar_un_costo_queda_vigente(cliente, producto):
