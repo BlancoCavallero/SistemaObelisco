@@ -44,9 +44,9 @@ Notas de diseño derivadas (propuesta, validar en implementación):
 |----|-------|------|-------------|--------|
 | T1 | S1-S4 | inline | Rol JEFE en modelo + migración, helpers `puede_administrar`/`puede_gestionar_usuarios`/`puede_operar` | 6e446d8 |
 | T2 | S1-S4, S8 | inline | API de usuarios CRUD bajo `/api/usuarios/` (solo admin): listar, crear, editar rol/nombre, activar/desactivar, resetear contraseña; reglas de admin único | 8912c93 |
-| T3 | S1-S4, S8 | inline | Página Usuarios en frontend (`/usuarios`, solo admin visible en menú) | |
+| T3 | S1-S4, S8 | inline | Página Usuarios en frontend (`/usuarios`, solo admin visible en menú) | c3739ac |
 | T4 | S1-S4 | inline | Enforcement por rol en backend: permisos DRF por endpoint (empleado: recepción/venta/depósito; jefe: todo menos usuarios) | 83883c3 |
-| T5 | S1-S4 | inline | Frontend: ocultar/bloquear rutas según rol, menú por rol, perfil con rol | |
+| T5 | S1-S4 | inline | Frontend: ocultar/bloquear rutas según rol, menú por rol, perfil con rol | c3739ac |
 | T6 | S5 | inline | Modelo `Color` + migración de datos desde COLORES, `Producto.color` a FK, endpoint GET/POST `/api/colores/` (admin/jefe crean), tests | |
 | T7 | S5 | inline | UI: alta de color y categoría/tipo en línea desde Recepción y sección de gestión | |
 | T8 | S6 | inline | `profundidad_cm` opcional: modelo, migración, serializers, cadena de medidas, formularios frontend, tests | |
@@ -91,3 +91,11 @@ corte: el próximo slice arranca en T3 y no lleva más cambios de backend de usu
   empleado que recibe una línea nueva tendría que inventar un rubro existente).
 
 **Slice 2 cerrado en `83883c3`** (T4). Próximo slice: T3 + T5 (frontend de usuarios y por rol).
+- **L9** (2026-12-19) — T3 + T5 commiteadas (`c3739ac`): `frontend/src/roles.ts` decide menú y guard
+  con los mismos tres permisos que el backend, la barra de staff pasa a ser un componente
+  compartido y `/usuarios` existe solo para el admin. Verificado con `npm run build` (tsc +
+  vite); no hay runner de tests de frontend en el repo.
+
+**Slice 3 cerrado en `c3739ac`** (T3 + T5): 1.624 líneas sobre `origin/main` en 8 commits. La
+publicación sigue siendo decisión del usuario y, por tamaño, va como PR encadenado por slices
+(S1 roles+usuarios, S2 permisos, S3 frontend, S4 colores+profundidad). Próximo slice: T6 + T8.
