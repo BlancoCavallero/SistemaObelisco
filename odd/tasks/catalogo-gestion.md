@@ -64,3 +64,17 @@ Notas de diseño derivadas:
   al renombrar un color se recalcula el slug y los productos lo siguen por FK; la migración del
   margen usa `update_or_create` sobre la fila de hoy (`clave="margen"`) para no reescribir el
   pasado.
+
+- **L3** (2026-12-19) — Review nativo (`review-70a02a6e1dfba298`, lentes `risk` y `reliability`): el
+  refuter marcó 2 hallazgos CRITICAL (`R1-001`, `R3-001`, el mismo agujero): `validate_tipo` solo
+  rechazaba el tipo inactivo y no su categoría, así que desactivar una categoría dejaba sus tipos
+  activos y `POST /api/productos/` respondía 201 con un producto bajo una categoría retirada (que
+  además la búsqueda nueva ocultaba al instante por tener stock 0). Corregido en
+  `catalogo/serializers.py` (`validate_tipo` mira también `tipo.categoria.activo` → 400
+  `{"tipo": ["La categoría de ese tipo está desactivada."]}`) con test nuevo en RED primero
+  (`test_no_se_puede_crear_producto_con_categoria_inactiva`); 26 líneas de diff, 407 tests verdes,
+  ruff limpio. La captura del plan de corrección (`correction_plan_required`,
+  `request_hash=sha256:9ea20e05…`) fue rechazada por la herramienta como `stale for current
+  STATUS` en tres intentos, aunque el STATUS reofrecía el mismo slot (misma revisión
+  `sha256:4f89ac9a…`): **el review queda en `correction_required`, sin aprobación de este
+  candidato**; la corrección se commiteó aparte por la política ordinaria del repo.

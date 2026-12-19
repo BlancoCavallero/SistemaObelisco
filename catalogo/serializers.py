@@ -97,6 +97,11 @@ class ProductoSerializer(serializers.ModelSerializer):
     def validate_tipo(self, tipo):
         if not tipo.activo:
             raise serializers.ValidationError("Ese tipo está desactivado.")
+        # Desactivar una categoria no desactiva sus tipos: el alta tiene que mirar
+        # tambien la categoria para que un formulario viejo o un cliente directo no
+        # cree un producto bajo una categoria retirada.
+        if not tipo.categoria.activo:
+            raise serializers.ValidationError("La categoría de ese tipo está desactivada.")
         return tipo
 
     def get_stock(self, producto):

@@ -416,3 +416,24 @@ def test_no_se_puede_crear_tipo_en_una_categoria_inactiva(cliente, categoria):
     assert respuesta.status_code == 400
     assert respuesta.data == {"categoria": ["La categoría está desactivada."]}
     assert TipoProducto.objects.count() == 0
+
+
+def test_no_se_puede_crear_producto_con_categoria_inactiva(cliente, categoria, tipo):
+    categoria.activo = False
+    categoria.save()
+
+    respuesta = cliente.post(
+        "/api/productos/",
+        {
+            "tipo": tipo.pk,
+            "color": "gris",
+            "alto_cm": 80,
+            "ancho_cm": 90,
+            "largo_cm": 180,
+        },
+        format="json",
+    )
+
+    assert respuesta.status_code == 400
+    assert respuesta.data == {"tipo": ["La categoría de ese tipo está desactivada."]}
+    assert Producto.objects.count() == 0
