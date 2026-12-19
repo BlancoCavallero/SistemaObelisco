@@ -1,12 +1,86 @@
-/* Portada: superficie de vidriera, la unica con animacion de entrada. */
+/* Portada: superficie de vidriera. Dos actos: la marca ocupa la primera pantalla y
+   debajo, al scrollear, se revela el catalogo completo. */
 
-.inicio {
+.portada {
+  --alto-header: 3.75rem;
   min-height: 100dvh;
+}
+
+/* Header de la portada: la marca a la izquierda, el unico acceso a la derecha. */
+.portada-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(100%, var(--ancho));
+  min-height: var(--alto-header);
+  margin-inline: auto;
+  padding: 0.75rem 1rem;
+}
+
+.portada-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  color: var(--tinta);
+  border-radius: 999px;
+}
+
+.portada-logo {
+  width: 26px;
+  height: auto;
+  color: var(--tinta);
+}
+
+.portada-marca-nombre {
+  font-family: Georgia, "Bitter", serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.portada-acceso {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* Mismo lenguaje que el resto de los botones: borde, radio pill, hover con
+   elevacion y borde de tinta, activo que se asienta. */
+.boton-sesion {
+  display: inline-grid;
+  place-items: center;
+  min-height: 2.5rem;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinta);
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: transform var(--micro) var(--curva), border-color var(--micro) var(--curva),
+    background-color var(--micro) var(--curva);
+}
+
+.boton-sesion:hover {
+  transform: translateY(-1px);
+  border-color: var(--tinta);
+  background: var(--papel);
+}
+
+.boton-sesion:active { transform: translateY(0); }
+
+/* Hero: la marca centrada, una pantalla completa menos el header. */
+.portada-hero {
+  position: relative;
+  min-height: calc(100dvh - var(--alto-header));
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: 3rem;
-  padding: 3rem 1.5rem 4rem;
+  padding: 2rem 1.5rem 5.5rem;
   text-align: center;
 }
 
@@ -49,34 +123,73 @@
   animation: aparecer 700ms var(--curva) 400ms both;
 }
 
-.inicio-acciones {
+/* Pista de scroll: desaparece apenas el usuario se mueve (clase .oculta). */
+.portada-pista {
+  position: absolute;
+  bottom: 1.6rem;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: max-content;
   display: grid;
-  gap: 0.6rem;
-  width: min(100%, 20rem);
-  animation: aparecer 700ms var(--curva) 520ms both;
-}
-
-.boton-principal,
-.boton-secundario {
-  display: grid;
-  place-items: center;
-  min-height: 3rem;
-  border-radius: 999px;
-  text-decoration: none;
-  font-size: 0.92rem;
-  border: 1px solid var(--tinta);
-}
-
-.boton-principal {
-  background: var(--tinta);
-  color: var(--papel);
-}
-
-.boton-secundario {
-  background: transparent;
+  justify-items: center;
+  gap: 0.45rem;
+  margin-block: 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
   color: var(--tenue);
-  border-color: var(--linea);
-  font-size: 0.82rem;
+  opacity: 0.8;
+  animation: aparecer 700ms var(--curva) 620ms backwards;
+  transition: opacity var(--entrada) var(--curva), transform var(--entrada) var(--curva);
+}
+
+.portada-pista.oculta {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+.portada-chevron {
+  width: 0.62rem;
+  height: 0.62rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  animation: pista-latir 2.4s ease-in-out 900ms infinite;
+}
+
+/* Catalogo de la portada: el mismo que /catalogo, sin chips, revelado al scrollear. */
+.portada-catalogo {
+  padding-top: 2rem;
+}
+
+/* La tarjeta de /catalogo se anima al montar; aca el disparador es el scroll, asi
+   que se apaga esa entrada y se reemplaza por el revelado de abajo. */
+.portada-catalogo .tarjeta { animation: none; }
+
+/* Solo se esconde lo que el observer va a revelar: si el JS no corre (o el
+   navegador no tiene IntersectionObserver) el catalogo se ve desde el arranque. */
+.portada-catalogo.armado:not(.revelado) .cabecera {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.portada-catalogo.armado:not(.revelado) .tarjeta {
+  opacity: 0;
+  transform: translateY(28px) scale(0.97);
+}
+
+/* El revelado va con animacion de relleno "backwards": antes de arrancar sostiene
+   el estado escondido y al terminar suelta el transform, asi el hover de la
+   tarjeta vuelve a mandar. */
+.portada-catalogo.armado.revelado .cabecera {
+  animation: revelar-cabecera var(--entrada) var(--curva) backwards;
+}
+
+.portada-catalogo.armado.revelado .tarjeta {
+  animation: revelar var(--entrada) var(--curva) backwards;
+  animation-delay: calc(min(var(--i), 8) * 70ms);
 }
 
 @keyframes alzarse {
@@ -89,12 +202,41 @@
   to { opacity: 1; transform: none; }
 }
 
+@keyframes pista-latir {
+  0%, 100% { transform: translateY(0) rotate(45deg); }
+  50% { transform: translateY(3px) rotate(45deg); }
+}
+
+@keyframes revelar {
+  from { opacity: 0; transform: translateY(28px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes revelar-cabecera {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .obelisco,
   .inicio-nombre,
   .inicio-bajada,
   .inicio-lugar,
-  .inicio-acciones {
+  .portada-pista,
+  .portada-chevron {
     animation: none;
   }
+
+  /* Sin movimiento no hay espera: el catalogo se muestra directo. */
+  .portada-catalogo.armado:not(.revelado) .cabecera,
+  .portada-catalogo.armado:not(.revelado) .tarjeta {
+    opacity: 1;
+    transform: none;
+  }
+
+  .portada-catalogo.armado.revelado .cabecera,
+  .portada-catalogo.armado.revelado .tarjeta { animation: none; }
+
+  .boton-sesion:hover,
+  .portada-catalogo .tarjeta:hover { transform: none; }
 }
