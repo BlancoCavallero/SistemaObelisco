@@ -68,9 +68,26 @@ def test_el_empleado_queda_afuera_de_las_rutas_de_negocio(usuario, metodo, ruta,
 @pytest.mark.parametrize("metodo,ruta", RUTAS_DE_NEGOCIO)
 def test_el_jefe_entra_a_las_rutas_de_negocio(jefe, producto, metodo, ruta, db):
     """El jefe no recibe 403 en ninguna: el rechazo, si lo hay, es de otro tipo."""
+    # El producto existe pero su pk no es 1 (Postgres no reinicia la secuencia entre
+    # tests): la ruta del historial de costos va con el pk real.
+    ruta = ruta.replace("/productos/1/", f"/productos/{producto.pk}/")
+
     respuesta = getattr(_cliente(jefe), metodo)(ruta, {}, format="json")
 
     assert respuesta.status_code != 403
+
+
+def test_el_jefe_lee_el_historial_de_costos_de_un_producto(jefe, producto, db):
+    respuesta = _cliente(jefe).get(f"/api/productos/{producto.pk}/precios/")
+
+    assert respuesta.status_code == 200
+    assert respuesta.data == []
+
+
+def test_el_historial_de_costos_de_un_producto_inexistente_da_404(jefe, db):
+    respuesta = _cliente(jefe).get("/api/productos/999999/precios/")
+
+    assert respuesta.status_code == 404
 
 
 # Lo que el empleado necesita para trabajar: catalogo, stock, venta y recepcion.

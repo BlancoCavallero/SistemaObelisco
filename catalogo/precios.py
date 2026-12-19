@@ -3,6 +3,7 @@
 from decimal import Decimal
 
 from django.db import transaction
+from django.shortcuts import get_object_or_404
 from rest_framework import serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -85,6 +86,6 @@ class HistorialPreciosView(APIView):
     permission_classes = [GestionaNegocio]
 
     def get(self, _request, pk):
-        producto = Producto.objects.get(pk=pk)
+        producto = get_object_or_404(Producto, pk=pk)
         precios = producto.precios_lista.order_by("-vigente_desde")
         return Response(PrecioListaSerializer(precios, many=True).data)
