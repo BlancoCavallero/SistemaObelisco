@@ -11,6 +11,16 @@ export default function Barra({ perfil, onSalir }: { perfil: Perfil; onSalir: ()
         <LogoObelisco className="barra-logo" />
         <span className="barra-marca-nombre">Obelisco</span>
       </a>
+      <span className="barra-sesion">
+        <span className="barra-chip">
+          {perfil.nombre} · {etiquetaRol(perfil)}
+        </span>
+        <button className="barra-salir" onClick={onSalir}>
+          Salir
+        </button>
+      </span>
+      {/* Despues de la sesion: en el DOM y en pantalla las secciones quedan abajo,
+          asi el orden de tabulacion coincide con lo que se ve. */}
       <span className="barra-enlaces">
         {seccionesDelMenu(perfil).map((seccion) => (
           <a
@@ -22,14 +32,6 @@ export default function Barra({ perfil, onSalir }: { perfil: Perfil; onSalir: ()
             {seccion.etiqueta}
           </a>
         ))}
-      </span>
-      <span className="barra-sesion">
-        <span className="barra-chip">
-          {perfil.nombre} · {etiquetaRol(perfil)}
-        </span>
-        <button className="barra-salir" onClick={onSalir}>
-          Salir
-        </button>
       </span>
     </nav>
   );
