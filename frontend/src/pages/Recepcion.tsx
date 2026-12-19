@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, type Categoria, type Color, type Perfil, type Producto, type Tipo } from "../api";
+import Barra from "../components/Barra";
 
 type Entrada = "entrada_compra" | "entrada_inventario_inicial";
 
@@ -95,12 +96,7 @@ export default function Recepcion({ perfil, onSalir }: { perfil: Perfil; onSalir
 
   return (
     <div className="contenedor estrecho">
-      <nav className="barra">
-        <a href="/" className="link-fino">Ver catálogo</a>
-        <a href="/conteo" className="link-fino">Contar</a>
-        <span>{perfil.nombre}</span>
-        <button className="link-fino" onClick={onSalir}>Salir</button>
-      </nav>
+      <Barra perfil={perfil} onSalir={onSalir} />
 
       <header className="cabecera">
         <h1>¿Qué llegó?</h1>

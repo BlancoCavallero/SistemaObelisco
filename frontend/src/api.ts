@@ -226,4 +226,19 @@ export const api = {
   ventasPendientes: () => pedir<{ ventas: VentaPendiente[] }>("/api/ventas/pendientes/"),
   entregarVenta: (id: number) =>
     enviar<{ venta: number; lineas: number }>(`/api/ventas/${id}/entregar/`, {}),
+  usuarios: () => pedir<Usuario[]>("/api/usuarios/"),
+  crearUsuario: (datos: { username: string; password: string; nombre?: string; rol: string }) =>
+    enviar<Usuario>("/api/usuarios/", datos),
+  editarUsuario: (
+    id: number,
+    datos: { nombre?: string; rol?: string; activo?: boolean; password?: string },
+  ) => parchear<Usuario>(`/api/usuarios/${id}/`, datos),
+};
+
+export type Usuario = {
+  id: number;
+  username: string;
+  nombre: string;
+  rol: string;
+  activo: boolean;
 };

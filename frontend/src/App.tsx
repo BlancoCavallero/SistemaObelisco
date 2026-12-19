@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import { api, type Perfil } from "./api";
 import CatalogoPagina from "./pages/Catalogo";
 import Login from "./pages/Login";
@@ -10,16 +10,36 @@ import Precios from "./pages/Precios";
 import Producto from "./pages/Producto";
 import Proveedores from "./pages/Proveedores";
 import Recepcion from "./pages/Recepcion";
+import SinAcceso from "./pages/SinAcceso";
+import Usuarios from "./pages/Usuarios";
 import Venta from "./pages/Venta";
+import { puedeAbrir, rutaActual, seccionParaRuta, type ClaveSeccion } from "./roles";
 
-function rutaActual(): string {
-  return window.location.pathname.replace(/\/+$/, "") || "/";
-}
+type PaginaProps = {
+  perfil: Perfil;
+  onSalir: () => void;
+  onRefrescarPerfil: (aviso?: string) => void | Promise<void>;
+};
+
+// La tabla de secciones de roles.ts decide el menu y el guard; aca solo se mapea
+// cada seccion a su pagina.
+const PAGINAS: Record<ClaveSeccion, ComponentType<PaginaProps>> = {
+  recepcion: Recepcion,
+  venta: Venta,
+  deposito: Deposito,
+  conteo: Conteo,
+  precios: Precios,
+  proveedores: Proveedores,
+  cuentas: Cuentas,
+  usuarios: Usuarios,
+  producto: Producto,
+};
 
 export default function App() {
   const [ruta, setRuta] = useState(rutaActual);
   const [perfil, setPerfil] = useState<Perfil | null>(null);
   const [verificando, setVerificando] = useState(true);
+  const [aviso, setAviso] = useState<string | null>(null);
 
   useEffect(() => {
     const alCambiar = () => setRuta(rutaActual());
@@ -37,54 +57,16 @@ export default function App() {
   async function salir() {
     await api.logout().catch(() => undefined);
     setPerfil(null);
+    setAviso(null);
   }
 
-  if (ruta.startsWith("/proveedores")) {
-    if (verificando) return <p className="contenedor estrecho estado">Verificando sesión…</p>;
-    if (!perfil) return <Login onEntrar={setPerfil} />;
-    return <Proveedores perfil={perfil} onSalir={salir} />;
-  }
-
-  if (ruta.startsWith("/producto")) {
-    if (verificando) return <p className="contenedor estrecho estado">Verificando sesión…</p>;
-    if (!perfil) return <Login onEntrar={setPerfil} />;
-    return <Producto perfil={perfil} onSalir={salir} />;
-  }
-
-  if (ruta.startsWith("/cuentas")) {
-    if (verificando) return <p className="contenedor estrecho estado">Verificando sesión…</p>;
-    if (!perfil) return <Login onEntrar={setPerfil} />;
-    return <Cuentas perfil={perfil} onSalir={salir} />;
-  }
-
-  if (ruta.startsWith("/deposito")) {
-    if (verificando) return <p className="contenedor estrecho estado">Verificando sesión…</p>;
-    if (!perfil) return <Login onEntrar={setPerfil} />;
-    return <Deposito perfil={perfil} onSalir={salir} />;
-  }
-
-  if (ruta.startsWith("/precios")) {
-    if (verificando) return <p className="contenedor estrecho estado">Verificando sesión…</p>;
-    if (!perfil) return <Login onEntrar={setPerfil} />;
-    return <Precios perfil={perfil} onSalir={salir} />;
-  }
-
-  if (ruta.startsWith("/venta")) {
-    if (verificando) return <p className="contenedor estrecho estado">Verificando sesión…</p>;
-    if (!perfil) return <Login onEntrar={setPerfil} />;
-    return <Venta perfil={perfil} onSalir={salir} />;
-  }
-
-  if (ruta.startsWith("/recepcion")) {
-    if (verificando) return <p className="contenedor estrecho estado">Verificando sesión…</p>;
-    if (!perfil) return <Login onEntrar={setPerfil} />;
-    return <Recepcion perfil={perfil} onSalir={salir} />;
-  }
-
-  if (ruta.startsWith("/conteo")) {
-    if (verificando) return <p className="contenedor estrecho estado">Verificando sesión…</p>;
-    if (!perfil) return <Login onEntrar={setPerfil} />;
-    return <Conteo perfil={perfil} onSalir={salir} />;
+  async function refrescarPerfil(avisoNuevo?: string) {
+    setAviso(avisoNuevo ?? null);
+    try {
+      setPerfil(await api.me());
+    } catch {
+      setPerfil(null);
+    }
   }
 
   if (ruta.startsWith("/catalogo")) {
@@ -96,6 +78,26 @@ export default function App() {
         </p>
       </main>
     );
+  }
+
+  const seccion = seccionParaRuta(ruta);
+  if (seccion) {
+    if (verificando) return <p className="contenedor estrecho estado">Verificando sesión…</p>;
+    if (!perfil) {
+      return (
+        <Login
+          onEntrar={(entrante) => {
+            setAviso(null);
+            setPerfil(entrante);
+          }}
+        />
+      );
+    }
+    if (!puedeAbrir(perfil, seccion)) {
+      return <SinAcceso perfil={perfil} onSalir={salir} aviso={aviso} />;
+    }
+    const Pagina = PAGINAS[seccion.clave];
+    return <Pagina perfil={perfil} onSalir={salir} onRefrescarPerfil={refrescarPerfil} />;
   }
 
   return <Inicio />;
