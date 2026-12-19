@@ -92,7 +92,10 @@ class Parametro(models.Model):
         added for today (or today's row updated) with the renamed key. Without an
         override for `viejo` there is nothing to migrate.
         """
-        if viejo == nuevo or nuevo == "default":
+        # `default` es la clave del piso global, no la de una categoria: ni renombrar a
+        # ese nombre ni renombrar una categoria preexistente que se llamaba asi pueden
+        # tocar el diccionario (la validacion ya rechaza el nombre nuevo).
+        if viejo == nuevo or viejo == "default" or nuevo == "default":
             return
         vigente = cls.valor_vigente("margen")
         if not isinstance(vigente, dict) or viejo not in vigente:

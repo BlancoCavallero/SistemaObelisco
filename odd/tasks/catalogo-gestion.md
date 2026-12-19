@@ -92,3 +92,14 @@ Notas de diseño derivadas:
   for current STATUS` (mismo muro del review anterior, en forma objeto y cadena), así que este
   lineage también queda en `correction_required`, sin aprobación, y la corrección se commiteó por
   la política ordinaria.
+
+- **L5** (2026-12-19) — Tercer review nativo (`review-9db95dfc2eae01b8`, target
+  `sha256:c5a79635…`): 2 CRITICAL (`R1-001`, `R3-001`, mismo agujero): `renombrar_categoria`
+  guardaba renombrar **a** `default` pero no renombrar una categoría preexistente que ya se
+  llamaba `default` (nombre que la línea base permitía): su clave vieja se confundía con el piso
+  global y el renombre borraba `default` del diccionario de margen, cambiando el margen de todas
+  las categorías sin override. Corregido: el guard también excluye `viejo == "default"`, así que
+  renombrar esa categoría no toca `Parametro`. 1 test nuevo en RED primero; 31 líneas de diff;
+  412 tests verdes; ruff limpio. La captura del plan de corrección volvió a rechazarse como
+  `stale for current STATUS` (tercer lineage consecutivo con el mismo muro); el lineage queda en
+  `correction_required`, sin aprobación, y la corrección se commiteó por la política ordinaria.

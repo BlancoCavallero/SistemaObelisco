@@ -511,3 +511,29 @@ def test_migrar_margen_a_la_clave_reservada_no_toca_parametro(categoria):
         "default": 0.10,
         "Muebles": 0.25,
     }
+
+
+def test_renombrar_una_categoria_preexistente_llamada_default_no_toca_el_margen_global(cliente):
+    # La linea base permitia una categoria llamada `default`: renombrarla no debe
+    # llevarse la clave global de margen ni cambiar el piso de las demas categorias.
+    preexistente = Categoria.objects.create(nombre="default")
+    ayer = timezone.localdate() - dt.timedelta(days=1)
+    Parametro.objects.create(
+        clave="margen",
+        valor={"default": 0.10, "Muebles": 0.25},
+        vigente_desde=ayer,
+    )
+    filas = Parametro.objects.count()
+
+    respuesta = cliente.patch(
+        f"/api/categorias/{preexistente.pk}/", {"nombre": "General"}, format="json"
+    )
+
+    assert respuesta.status_code == 200
+    preexistente.refresh_from_db()
+    assert preexistente.nombre == "General"
+    assert Parametro.objects.count() == filas
+    assert Parametro.valor_vigente("margen", timezone.localdate()) == {
+        "default": 0.10,
+        "Muebles": 0.25,
+    }
