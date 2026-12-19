@@ -85,6 +85,28 @@ class Parametro(models.Model):
         return Decimal(str(vigente.get(categoria, vigente.get("default", cls.MARGEN_POR_DEFECTO))))
 
     @classmethod
+    def renombrar_categoria(cls, viejo, nuevo):
+        """Carry a per-category margin override to the category's new name.
+
+        Renaming a category today must not rewrite yesterday's margin, so a new row is
+        added for today (or today's row updated) with the renamed key. Without an
+        override for `viejo` there is nothing to migrate.
+        """
+        if viejo == nuevo:
+            return
+        vigente = cls.valor_vigente("margen")
+        if not isinstance(vigente, dict) or viejo not in vigente:
+            return
+        actualizado = {
+            (nuevo if clave == viejo else clave): valor for clave, valor in vigente.items()
+        }
+        cls.objects.update_or_create(
+            clave="margen",
+            vigente_desde=timezone.localdate(),
+            defaults={"valor": actualizado},
+        )
+
+    @classmethod
     def valor_vigente(cls, clave, fecha=None):
         """Return the value in effect on `fecha` (default: today), or None."""
         fecha = fecha or timezone.localdate()

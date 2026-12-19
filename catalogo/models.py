@@ -36,6 +36,7 @@ class Categoria(models.Model):
 class TipoProducto(models.Model):
     categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT, related_name="tipos")
     nombre = models.CharField(max_length=96)
+    activo = models.BooleanField(default=True)
 
     class Meta:
         ordering = ["categoria__nombre", "nombre"]

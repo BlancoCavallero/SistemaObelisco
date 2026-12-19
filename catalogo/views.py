@@ -1,17 +1,21 @@
 """Catalog endpoints: search first, create second."""
 
-from django.db.models import Q
+from django.db import transaction
+from django.db.models import Q, Sum
+from django.shortcuts import get_object_or_404
 from django.utils.text import slugify
 from rest_framework import generics, status, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.models import Parametro
 from core.permissions import Opera
 
 from .models import Categoria, Color, Producto, TipoProducto
 from .serializers import (
     CategoriaSerializer,
     ColorAltaSerializer,
+    ColorEdicionSerializer,
     ProductoSerializer,
     TipoProductoSerializer,
 )
@@ -24,8 +28,16 @@ class ProductoBuscarView(generics.ListAPIView):
     serializer_class = ProductoSerializer
 
     def get_queryset(self):
-        queryset = Producto.objects.select_related("tipo__categoria", "color").filter(
-            activo=True
+        queryset = (
+            Producto.objects.select_related("tipo__categoria", "color")
+            .filter(activo=True)
+            .annotate(stock_total=Sum("movimientos__cantidad"))
+            # A deactivated color, type or category hides the product only when there
+            # is no stock left: with stock it is still visible and sellable.
+            .filter(
+                Q(color__activo=True, tipo__activo=True, tipo__categoria__activo=True)
+                | Q(stock_total__gt=0)
+            )
         )
         params = self.request.query_params
 
@@ -90,7 +102,17 @@ class CategoriaViewSet(viewsets.ModelViewSet):
     pagination_class = None
 
     def get_queryset(self):
-        return Categoria.objects.filter(activo=True)
+        queryset = Categoria.objects.all()
+        if self.action == "list" and not self.request.query_params.get("todos"):
+            queryset = queryset.filter(activo=True)
+        return queryset
+
+    def perform_update(self, serializer):
+        viejo = serializer.instance.nombre
+        with transaction.atomic():
+            categoria = serializer.save()
+            if viejo != categoria.nombre:
+                Parametro.renombrar_categoria(viejo, categoria.nombre)
 
 
 class TipoProductoViewSet(viewsets.ModelViewSet):
@@ -100,7 +122,10 @@ class TipoProductoViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = TipoProducto.objects.select_related("categoria").all()
-        categoria = self.request.query_params.get("categoria")
+        params = self.request.query_params
+        if self.action == "list" and not params.get("todos"):
+            queryset = queryset.filter(activo=True)
+        categoria = params.get("categoria")
         if categoria:
             queryset = queryset.filter(categoria_id=categoria)
         return queryset
@@ -111,7 +136,15 @@ class ColoresView(APIView):
 
     permission_classes = [Opera]
 
-    def get(self, _request):
+    def get(self, request):
+        if request.query_params.get("todos"):
+            colores = Color.objects.all()
+            return Response(
+                [
+                    {"valor": c.nombre, "etiqueta": c.etiqueta, "activo": c.activo}
+                    for c in colores
+                ]
+            )
         colores = Color.objects.filter(activo=True)
         return Response(
             [{"valor": color.nombre, "etiqueta": color.etiqueta} for color in colores]
@@ -137,6 +170,47 @@ class ColoresView(APIView):
         return Response(
             {"valor": color.nombre, "etiqueta": color.etiqueta},
             status=status.HTTP_201_CREATED,
+        )
+
+
+class ColorDetalleView(APIView):
+    """Rename or activate/deactivate a color. Baja is logical: there is no DELETE."""
+
+    permission_classes = [Opera]
+
+    def patch(self, request, nombre):
+        color = get_object_or_404(Color, nombre=nombre)
+        serializer = ColorEdicionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        if "etiqueta" in data:
+            etiqueta = data["etiqueta"]
+            nuevo = slugify(etiqueta)
+            if not nuevo:
+                return Response(
+                    {"etiqueta": ["La etiqueta no es valida."]},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            duplicado = (
+                Color.objects.exclude(pk=color.pk)
+                .filter(Q(nombre=nuevo) | Q(etiqueta__iexact=etiqueta))
+                .exists()
+            )
+            if duplicado:
+                return Response(
+                    {"detail": "Ya existe un color con ese nombre."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            color.nombre = nuevo
+            color.etiqueta = etiqueta
+
+        if "activo" in data:
+            color.activo = data["activo"]
+
+        color.save()
+        return Response(
+            {"valor": color.nombre, "etiqueta": color.etiqueta, "activo": color.activo}
         )
 
 

@@ -9,16 +9,51 @@ class CategoriaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Categoria
         fields = ["id", "nombre", "activo"]
+        # Duplicados checked case-insensitively with a Spanish message; the DB
+        # constraint still guards.
+        extra_kwargs = {"nombre": {"validators": []}}
+
+    def validate_nombre(self, nombre):
+        existentes = Categoria.objects.filter(nombre__iexact=nombre)
+        if self.instance is not None:
+            existentes = existentes.exclude(pk=self.instance.pk)
+        if existentes.exists():
+            raise serializers.ValidationError("Ya existe una categoría con ese nombre.")
+        return nombre
 
 
 class TipoProductoSerializer(serializers.ModelSerializer):
     class Meta:
         model = TipoProducto
-        fields = ["id", "categoria", "nombre"]
+        fields = ["id", "categoria", "nombre", "activo"]
+        # Duplicados checked case-insensitively with a Spanish message; the DB
+        # constraint still guards.
+        validators = []
+
+    def validate(self, attrs):
+        if "categoria" in attrs and not attrs["categoria"].activo:
+            raise serializers.ValidationError({"categoria": ["La categoría está desactivada."]})
+
+        categoria = attrs.get("categoria", getattr(self.instance, "categoria", None))
+        nombre = attrs.get("nombre", getattr(self.instance, "nombre", None))
+        if categoria is not None and nombre is not None:
+            existentes = TipoProducto.objects.filter(categoria=categoria, nombre__iexact=nombre)
+            if self.instance is not None:
+                existentes = existentes.exclude(pk=self.instance.pk)
+            if existentes.exists():
+                raise serializers.ValidationError(
+                    {"nombre": ["Ya existe un tipo con ese nombre en esa categoría."]}
+                )
+        return attrs
 
 
 class ColorAltaSerializer(serializers.Serializer):
     etiqueta = serializers.CharField(max_length=64)
+
+
+class ColorEdicionSerializer(serializers.Serializer):
+    etiqueta = serializers.CharField(max_length=64, required=False, allow_blank=True)
+    activo = serializers.BooleanField(required=False)
 
 
 class ProductoSerializer(serializers.ModelSerializer):
@@ -53,6 +88,16 @@ class ProductoSerializer(serializers.ModelSerializer):
         # detail. `buscar_duplicado` answers 409 with the existing product instead, so
         # the operator can add stock to it. The database constraint still guards.
         validators = []
+
+    def validate_color(self, color):
+        if not color.activo:
+            raise serializers.ValidationError("Ese color está desactivado.")
+        return color
+
+    def validate_tipo(self, tipo):
+        if not tipo.activo:
+            raise serializers.ValidationError("Ese tipo está desactivado.")
+        return tipo
 
     def get_stock(self, producto):
         from inventario.stock import stock_de
