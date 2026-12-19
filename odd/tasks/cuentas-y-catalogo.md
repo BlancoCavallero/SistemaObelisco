@@ -157,3 +157,10 @@ publicación sigue siendo decisión del usuario y, por tamaño, va como PR encad
   como no corrido y la publicación (push/PR/merge) queda a decisión del usuario. La
   verificación propia sigue en pie: 354 tests, ruff limpio, `makemigrations --check` sin
   cambios, `manage.py check` OK y `npm run build` OK.
+- **L17** (2026-12-19) — El CI del PR #19 (Postgres) falló en un solo test: el historial
+  de costos de un producto inexistente daba 500 (`Producto.objects.get(pk)` sin atrapar) y
+  el test de permisos asumía `pk=1`, que en Postgres no existe porque las secuencias no se
+  reinician entre tests. Corregido en `da9e568`: `get_object_or_404` en
+  `HistorialPreciosView`, la ruta del test armada con el pk real y dos casos nuevos (jefe lee
+  el historial y producto inexistente da 404). Verificado en sqlite y en Postgres local: 356
+  tests verdes en los dos; CI del PR en verde (test, frontend y docker).
