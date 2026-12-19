@@ -1,0 +1,204 @@
+{
+  "vigente_desde": "2026-12-19",
+  "nota": "Datos de ejemplo para probar el sistema: precios de venta estimados con una busqueda rapida en comercios argentinos (diciembre 2026), convertidos a costo con el margen por defecto del 10%, y cantidades al azar de 1 a 10. No son datos reales del negocio.",
+  "productos": [
+    {
+      "categoria": "Exterior",
+      "tipo": "Camastro",
+      "modelo": "Atena 1 cuerpo",
+      "alto_cm": 35,
+      "ancho_cm": 90,
+      "largo_cm": 190,
+      "profundidad_cm": null,
+      "costo": "1000000.00",
+      "cantidad": 10
+    },
+    {
+      "categoria": "Exterior",
+      "tipo": "Camastro",
+      "modelo": "Atena 2 cuerpos",
+      "alto_cm": 37,
+      "ancho_cm": 75,
+      "largo_cm": 195,
+      "profundidad_cm": null,
+      "costo": "1363636.00",
+      "cantidad": 6
+    },
+    {
+      "categoria": "Exterior",
+      "tipo": "Camastro",
+      "modelo": "Atena circular",
+      "alto_cm": 35,
+      "ancho_cm": 60,
+      "largo_cm": 60,
+      "profundidad_cm": null,
+      "costo": "818182.00",
+      "cantidad": 10
+    },
+    {
+      "categoria": "Exterior",
+      "tipo": "Reposera",
+      "modelo": "",
+      "alto_cm": 37,
+      "ancho_cm": 75,
+      "largo_cm": 195,
+      "profundidad_cm": null,
+      "costo": "227273.00",
+      "cantidad": 9
+    },
+    {
+      "categoria": "Muebles",
+      "tipo": "Mesa",
+      "modelo": "Berjen Cuadrada Curve",
+      "alto_cm": 79,
+      "ancho_cm": 130,
+      "largo_cm": 130,
+      "profundidad_cm": null,
+      "costo": "1181818.00",
+      "cantidad": 9
+    },
+    {
+      "categoria": "Muebles",
+      "tipo": "Mesa",
+      "modelo": "Berjen Redonda",
+      "alto_cm": 79,
+      "ancho_cm": 130,
+      "largo_cm": 130,
+      "profundidad_cm": null,
+      "costo": "1181818.00",
+      "cantidad": 6
+    },
+    {
+      "categoria": "Muebles",
+      "tipo": "Mesa",
+      "modelo": "Kiva Cuadrada Curve",
+      "alto_cm": 79,
+      "ancho_cm": 100,
+      "largo_cm": 200,
+      "profundidad_cm": null,
+      "costo": "1545455.00",
+      "cantidad": 9
+    },
+    {
+      "categoria": "Muebles",
+      "tipo": "Mesa",
+      "modelo": "Kiva Semioval",
+      "alto_cm": 79,
+      "ancho_cm": 100,
+      "largo_cm": 200,
+      "profundidad_cm": null,
+      "costo": "1545455.00",
+      "cantidad": 3
+    },
+    {
+      "categoria": "Muebles",
+      "tipo": "Mesa",
+      "modelo": "Norden",
+      "alto_cm": 79,
+      "ancho_cm": 100,
+      "largo_cm": 200,
+      "profundidad_cm": null,
+      "costo": "1545455.00",
+      "cantidad": 10
+    },
+    {
+      "categoria": "Muebles",
+      "tipo": "Mesa",
+      "modelo": "Skandia Cuadrada Curve",
+      "alto_cm": 79,
+      "ancho_cm": 100,
+      "largo_cm": 200,
+      "profundidad_cm": null,
+      "costo": "1545455.00",
+      "cantidad": 3
+    },
+    {
+      "categoria": "Muebles",
+      "tipo": "Mesa",
+      "modelo": "Skandia Semioval",
+      "alto_cm": 79,
+      "ancho_cm": 100,
+      "largo_cm": 200,
+      "profundidad_cm": null,
+      "costo": "1545455.00",
+      "cantidad": 4
+    },
+    {
+      "categoria": "Muebles",
+      "tipo": "Mesa de centro",
+      "modelo": "Chloe",
+      "alto_cm": 35,
+      "ancho_cm": 60,
+      "largo_cm": 60,
+      "profundidad_cm": null,
+      "costo": "318182.00",
+      "cantidad": 6
+    },
+    {
+      "categoria": "Muebles",
+      "tipo": "Mesa de centro",
+      "modelo": "Chloe",
+      "alto_cm": 45,
+      "ancho_cm": 90,
+      "largo_cm": 90,
+      "profundidad_cm": null,
+      "costo": "409091.00",
+      "cantidad": 8
+    },
+    {
+      "categoria": "Muebles",
+      "tipo": "Rack",
+      "modelo": "Nórdico",
+      "alto_cm": 67,
+      "ancho_cm": 45,
+      "largo_cm": 180,
+      "profundidad_cm": null,
+      "costo": "590909.00",
+      "cantidad": 3
+    },
+    {
+      "categoria": "Muebles",
+      "tipo": "Set de mesas",
+      "modelo": "Nórdicas",
+      "alto_cm": 35,
+      "ancho_cm": 60,
+      "largo_cm": 120,
+      "profundidad_cm": null,
+      "costo": "472727.00",
+      "cantidad": 8
+    },
+    {
+      "categoria": "Muebles",
+      "tipo": "Set de mesas",
+      "modelo": "Nórdicas",
+      "alto_cm": 40,
+      "ancho_cm": 80,
+      "largo_cm": 120,
+      "profundidad_cm": null,
+      "costo": "563636.00",
+      "cantidad": 8
+    },
+    {
+      "categoria": "Muebles",
+      "tipo": "Set de mesas",
+      "modelo": "Nórdicas",
+      "alto_cm": 60,
+      "ancho_cm": 60,
+      "largo_cm": 60,
+      "profundidad_cm": null,
+      "costo": "436364.00",
+      "cantidad": 9
+    },
+    {
+      "categoria": "Muebles",
+      "tipo": "Vajillero",
+      "modelo": "Nórdico",
+      "alto_cm": 90,
+      "ancho_cm": 45,
+      "largo_cm": 180,
+      "profundidad_cm": null,
+      "costo": "818182.00",
+      "cantidad": 10
+    }
+  ]
+}

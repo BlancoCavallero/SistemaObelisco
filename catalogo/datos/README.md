@@ -101,3 +101,12 @@ La imagen fue OCR-eada y revisada visualmente. Su texto relevante es:
 
 Son nombres de lustres/acabados de madera, no productos ni valores de `COLORES`; no se
 agregaron como colores.
+
+## Datos de ejemplo (`cargar_demo`)
+
+`demo_precios_y_stock.json` carga un costo y un stock inicial para los 18 productos del
+catálogo, para poder ver el sistema funcionando (catálogo público y venta) sin esperar la
+lista real. **No son datos reales del negocio**: los precios de venta son estimaciones de
+una búsqueda rápida en comercios argentinos (diciembre 2026) convertidas a costo con el
+margen por defecto del 10%, y las cantidades son al azar entre 1 y 10. El comando
+`cargar_demo` no pisa un precio ya cargado ni un producto que ya tenga movimientos.

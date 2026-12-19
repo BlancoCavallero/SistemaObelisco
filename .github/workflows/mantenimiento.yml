@@ -13,6 +13,7 @@ on:
         options:
           - estado_usuarios
           - cargar_catalogo
+          - cargar_demo
           - reiniciar_admin
 
 concurrency:
@@ -43,6 +44,7 @@ jobs:
           case "$TAREA" in
             estado_usuarios) python manage.py estado_usuarios ;;
             cargar_catalogo) python manage.py cargar_catalogo ;;
+            cargar_demo) python manage.py cargar_demo ;;
             reiniciar_admin) python manage.py reiniciar_admin ;;
             *) echo "Tarea desconocida: $TAREA"; exit 1 ;;
           esac
