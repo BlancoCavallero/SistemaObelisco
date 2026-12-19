@@ -10,6 +10,7 @@ def test_roles_primarios_admin_jefe_y_empleado(db):
     jefe = Usuario.objects.create_user(username="jefe1", rol=Rol.JEFE)
     empleado = Usuario.objects.create_user(username="empleado1", rol=Rol.EMPLEADO)
 
+    assert admin.rol == "admin"
     assert jefe.rol == "jefe"
     assert empleado.rol == "empleado"
 

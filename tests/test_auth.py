@@ -3,8 +3,6 @@
 import pytest
 from rest_framework.test import APIClient
 
-from core.models import Usuario
-
 
 @pytest.fixture
 def cliente():
