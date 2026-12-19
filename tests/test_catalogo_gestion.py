@@ -437,3 +437,77 @@ def test_no_se_puede_crear_producto_con_categoria_inactiva(cliente, categoria, t
     assert respuesta.status_code == 400
     assert respuesta.data == {"tipo": ["La categoría de ese tipo está desactivada."]}
     assert Producto.objects.count() == 0
+
+
+def test_default_es_un_nombre_reservado_para_categorias(cliente, categoria):
+    PATCH = cliente.patch(
+        f"/api/categorias/{categoria.pk}/", {"nombre": "default"}, format="json"
+    )
+    assert PATCH.status_code == 400
+    assert PATCH.data == {"nombre": ["Ese nombre está reservado."]}
+    categoria.refresh_from_db()
+    assert categoria.nombre == "Muebles"
+
+    alta = cliente.post("/api/categorias/", {"nombre": "Default"}, format="json")
+    assert alta.status_code == 400
+    assert alta.data == {"nombre": ["Ese nombre está reservado."]}
+    assert not Categoria.objects.filter(nombre__iexact="default").exists()
+
+
+def test_renombrar_categoria_no_pisa_el_margen_por_defecto(cliente, categoria):
+    ayer = timezone.localdate() - dt.timedelta(days=1)
+    Parametro.objects.create(
+        clave="margen",
+        valor={"default": 0.10, "Muebles": 0.25},
+        vigente_desde=ayer,
+    )
+
+    respuesta = cliente.patch(
+        f"/api/categorias/{categoria.pk}/", {"nombre": "Mueble"}, format="json"
+    )
+
+    assert respuesta.status_code == 200
+    assert Parametro.valor_vigente("margen", timezone.localdate()) == {
+        "default": 0.10,
+        "Mueble": 0.25,
+    }
+
+
+def test_renombrar_categoria_mueve_su_margen_aunque_la_clave_nueva_ya_exista(
+    cliente, categoria
+):
+    ayer = timezone.localdate() - dt.timedelta(days=1)
+    Parametro.objects.create(
+        clave="margen",
+        valor={"default": 0.10, "Muebles": 0.25, "Mueble": 0.30},
+        vigente_desde=ayer,
+    )
+
+    respuesta = cliente.patch(
+        f"/api/categorias/{categoria.pk}/", {"nombre": "Mueble"}, format="json"
+    )
+
+    assert respuesta.status_code == 200
+    # El margen de la categoria renombrada es el que viaja: 0.25, no el 0.30 suelto.
+    assert Parametro.valor_vigente("margen", timezone.localdate()) == {
+        "default": 0.10,
+        "Mueble": 0.25,
+    }
+
+
+def test_migrar_margen_a_la_clave_reservada_no_toca_parametro(categoria):
+    ayer = timezone.localdate() - dt.timedelta(days=1)
+    Parametro.objects.create(
+        clave="margen",
+        valor={"default": 0.10, "Muebles": 0.25},
+        vigente_desde=ayer,
+    )
+    filas = Parametro.objects.count()
+
+    Parametro.renombrar_categoria("Muebles", "default")
+
+    assert Parametro.objects.count() == filas
+    assert Parametro.valor_vigente("margen", timezone.localdate()) == {
+        "default": 0.10,
+        "Muebles": 0.25,
+    }

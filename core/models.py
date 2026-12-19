@@ -92,14 +92,16 @@ class Parametro(models.Model):
         added for today (or today's row updated) with the renamed key. Without an
         override for `viejo` there is nothing to migrate.
         """
-        if viejo == nuevo:
+        if viejo == nuevo or nuevo == "default":
             return
         vigente = cls.valor_vigente("margen")
         if not isinstance(vigente, dict) or viejo not in vigente:
             return
-        actualizado = {
-            (nuevo if clave == viejo else clave): valor for clave, valor in vigente.items()
-        }
+        # La clave vieja se descarta siempre y la nueva recibe el valor de la categoria
+        # renombrada: su margen no cambia porque el nombre cambie. Evita que el orden del
+        # dict decida quien pisa a quien si la clave nueva ya estaba.
+        actualizado = {clave: valor for clave, valor in vigente.items() if clave != viejo}
+        actualizado[nuevo] = vigente[viejo]
         cls.objects.update_or_create(
             clave="margen",
             vigente_desde=timezone.localdate(),

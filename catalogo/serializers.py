@@ -14,6 +14,10 @@ class CategoriaSerializer(serializers.ModelSerializer):
         extra_kwargs = {"nombre": {"validators": []}}
 
     def validate_nombre(self, nombre):
+        # `default` es la clave del margen global en Parametro: una categoria con ese
+        # nombre pisaria el piso de todas las demas al renombrarla o al buscar su margen.
+        if nombre.strip().lower() == "default":
+            raise serializers.ValidationError("Ese nombre está reservado.")
         existentes = Categoria.objects.filter(nombre__iexact=nombre)
         if self.instance is not None:
             existentes = existentes.exclude(pk=self.instance.pk)

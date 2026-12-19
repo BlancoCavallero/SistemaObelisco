@@ -78,3 +78,17 @@ Notas de diseño derivadas:
   STATUS` en tres intentos, aunque el STATUS reofrecía el mismo slot (misma revisión
   `sha256:4f89ac9a…`): **el review queda en `correction_required`, sin aprobación de este
   candidato**; la corrección se commiteó aparte por la política ordinaria del repo.
+
+- **L4** (2026-12-19) — Segundo review nativo del candidato corregido
+  (`review-75ae3f756aba724b`, target `sha256:c1964acb…`, lentes `risk` y `reliability`): el
+  refuter marcó 1 CRITICAL (`R1-001`): `Parametro.renombrar_categoria` colisionaba con la clave
+  reservada `default` del margen si una categoría se renombraba a "default" (el dict-comprehension
+  dejaba que el orden del dict decidiera si se pisaba el margen global o el override migrado), y
+  la validación de categoría no lo impedía. Corregido: `CategoriaSerializer.validate_nombre`
+  rechaza `default` (case-insensitive) → 400 `{"nombre": ["Ese nombre está reservado."]}`; y
+  `renombrar_categoria` arma el dict explícito (descarta la clave vieja y mueve el valor de la
+  categoría renombrada, sin tocar `default`). 4 tests nuevos en RED primero; 88 líneas de diff; 411
+  tests verdes; ruff limpio. La captura del plan de corrección volvió a ser rechazada como `stale
+  for current STATUS` (mismo muro del review anterior, en forma objeto y cadena), así que este
+  lineage también queda en `correction_required`, sin aprobación, y la corrección se commiteó por
+  la política ordinaria.
