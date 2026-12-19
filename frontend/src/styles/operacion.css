@@ -47,10 +47,9 @@
   text-transform: uppercase;
 }
 
-/* Secciones como pills: fila propia, envuelven si el rol tiene muchas; en angosto
-   pasan a scroll horizontal (ver media query). */
+/* Secciones como pills: fila propia debajo de marca y sesion (mismo orden que el DOM),
+   envuelven si el rol tiene muchas; en angosto pasan a scroll horizontal (ver media query). */
 .barra-enlaces {
-  order: 3;
   flex: 1 1 100%;
   min-width: 0;
   display: flex;
