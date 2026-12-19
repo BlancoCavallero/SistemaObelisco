@@ -64,6 +64,30 @@ archivos de `docs/catalogos/` (ignorados por git):
   incluyen con medidas `null` para decisión de T10. El texto del Living 001 menciona
   un sillón de dos cuerpos, pero la ficha detallada se titula `Sofá Tres Cuerpos 001`.
 
+## Carga inicial (`cargar_catalogo`)
+
+El management command `cargar_catalogo` lee este archivo (por defecto; acepta
+`--archivo <ruta>` y `--dry-run`) y crea lo que falta: categorías, tipos, colores y
+productos. Es idempotente: la segunda corrida no crea ni modifica nada, porque reconoce
+lo existente con la misma identidad de `Producto`/`buscar_duplicado` (tipo, color,
+alto, ancho, largo, profundidad y modelo). No crea `PrecioLista` porque el dataset no
+trae precios.
+
+Dos decisiones de la carga, tomadas ante los huecos del catálogo (ningún catálogo
+informa color ni precio):
+
+- **Color marcador `Sin especificar`** (`nombre: sin-especificar`, `etiqueta:
+  Sin especificar`). Los 32 productos del dataset traen `color: null`, así que los que
+  se cargan quedan con ese color hasta que alguien los revise en el local; el comando
+  lo crea solo si falta y no lo duplica.
+- **Solo se cargan los productos con las tres medidas obligatorias** (`alto_cm`,
+  `ancho_cm` y `largo_cm`): son 18 de 32. Los **14 productos sin medidas completas
+  quedan fuera de la carga** hasta que se midan en el local; el comando los saltea y
+  los lista en el resumen (tipo, modelo y qué medida falta). Son la banqueta, la barra
+  desayunadora y el gazebo de FIR, el Camastro Atena cuadrado, los Living 001/002/003,
+  los sillones de un cuerpo y sofás de tres cuerpos de FIR con una medida faltante, y la
+  Silla Ova.
+
 ## Imagen de WhatsApp
 
 La imagen fue OCR-eada y revisada visualmente. Su texto relevante es:
