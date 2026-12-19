@@ -103,3 +103,14 @@ Notas de diseño derivadas:
   412 tests verdes; ruff limpio. La captura del plan de corrección volvió a rechazarse como
   `stale for current STATUS` (tercer lineage consecutivo con el mismo muro); el lineage queda en
   `correction_required`, sin aprobación, y la corrección se commiteó por la política ordinaria.
+
+- **L6** (2026-12-19) — Cuarto review nativo (`review-f7bfcb7861fbc98b`, target
+  `sha256:cf034b07…`): 1 CRITICAL inferencial (`R1-001`): la migración del margen al renombrar
+  hacía read-modify-write sin lock — dos renombres concurrentes el mismo día podían pisarse la
+  clave migrada (el que perdía caía al margen global y cambiaba su precio). Corregido:
+  `renombrar_categoria` corre en `transaction.atomic()`, bloquea las filas de `Parametro`
+  (`clave="margen"`) con `select_for_update()` **antes** de leer el valor vigente y escribe
+  desde esa lectura fresca. 1 test nuevo en RED primero (espía el orden lock → read);
+  75 líneas de diff; 413 tests verdes; ruff limpio. La captura del plan de corrección volvió a
+  rechazarse como `stale for current STATUS`; el lineage queda en `correction_required`, sin
+  aprobación, y la corrección se commiteó por la política ordinaria.

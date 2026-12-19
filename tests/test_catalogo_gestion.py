@@ -537,3 +537,45 @@ def test_renombrar_una_categoria_preexistente_llamada_default_no_toca_el_margen_
         "default": 0.10,
         "Muebles": 0.25,
     }
+
+
+def test_renombrar_categoria_bloquea_las_filas_de_margen_antes_de_leer(cliente, categoria):
+    # La migracion del margen es read-modify-write: sin lock, dos renombres concurrentes
+    # el mismo dia se pisan la clave migrada. La regla: bloquear las filas de Parametro
+    # ANTES de leer el valor vigente.
+    from unittest.mock import patch
+
+    from django.db.models.query import QuerySet
+
+    ayer = timezone.localdate() - dt.timedelta(days=1)
+    Parametro.objects.create(
+        clave="margen",
+        valor={"default": 0.10, "Muebles": 0.25},
+        vigente_desde=ayer,
+    )
+    eventos = []
+    original_lock = QuerySet.select_for_update
+    original_vigente = Parametro.valor_vigente
+
+    def espia_lock(self, *args, **kwargs):
+        eventos.append("lock")
+        return original_lock(self, *args, **kwargs)
+
+    def espia_vigente(clave, fecha=None):
+        eventos.append("read")
+        return original_vigente(clave, fecha)
+
+    with (
+        patch.object(QuerySet, "select_for_update", espia_lock),
+        patch.object(Parametro, "valor_vigente", staticmethod(espia_vigente)),
+    ):
+        respuesta = cliente.patch(
+            f"/api/categorias/{categoria.pk}/", {"nombre": "Mueble"}, format="json"
+        )
+
+    assert respuesta.status_code == 200
+    assert eventos.index("lock") < eventos.index("read")
+    assert Parametro.valor_vigente("margen", timezone.localdate()) == {
+        "default": 0.10,
+        "Mueble": 0.25,
+    }

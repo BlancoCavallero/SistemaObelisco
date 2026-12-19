@@ -1,7 +1,7 @@
 """Users and versioned business parameters."""
 
 from django.contrib.auth.models import AbstractUser
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 
 
@@ -97,19 +97,24 @@ class Parametro(models.Model):
         # tocar el diccionario (la validacion ya rechaza el nombre nuevo).
         if viejo == nuevo or viejo == "default" or nuevo == "default":
             return
-        vigente = cls.valor_vigente("margen")
-        if not isinstance(vigente, dict) or viejo not in vigente:
-            return
-        # La clave vieja se descarta siempre y la nueva recibe el valor de la categoria
-        # renombrada: su margen no cambia porque el nombre cambie. Evita que el orden del
-        # dict decida quien pisa a quien si la clave nueva ya estaba.
-        actualizado = {clave: valor for clave, valor in vigente.items() if clave != viejo}
-        actualizado[nuevo] = vigente[viejo]
-        cls.objects.update_or_create(
-            clave="margen",
-            vigente_desde=timezone.localdate(),
-            defaults={"valor": actualizado},
-        )
+        with transaction.atomic():
+            # Bloquea las filas de margen ANTES de leer: dos renombres concurrentes el
+            # mismo dia tienen que sumarse y no pisarse con un snapshot viejo.
+            list(cls.objects.select_for_update().filter(clave="margen"))
+            vigente = cls.valor_vigente("margen")
+            if not isinstance(vigente, dict) or viejo not in vigente:
+                return
+            # La clave vieja se descarta siempre y la nueva recibe el valor de la
+            # categoria renombrada: su margen no cambia porque el nombre cambie.
+            actualizado = {
+                clave: valor for clave, valor in vigente.items() if clave != viejo
+            }
+            actualizado[nuevo] = vigente[viejo]
+            cls.objects.update_or_create(
+                clave="margen",
+                vigente_desde=timezone.localdate(),
+                defaults={"valor": actualizado},
+            )
 
     @classmethod
     def valor_vigente(cls, clave, fecha=None):
