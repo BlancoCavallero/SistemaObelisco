@@ -28,10 +28,14 @@ def test_catalogo_se_ve_sin_autenticacion(cliente_publico, usuario, producto):
 
 
 def test_catalogo_solo_muestra_lo_que_tiene_stock(cliente_publico, usuario, producto, tipo):
-    from catalogo.models import Producto
+    from catalogo.models import Color, Producto
 
     sin_stock = Producto.objects.create(
-        tipo=tipo, color="negro", alto_cm=80, ancho_cm=80, largo_cm=80
+        tipo=tipo,
+        color=Color.objects.get(nombre="negro"),
+        alto_cm=80,
+        ancho_cm=80,
+        largo_cm=80,
     )
     _entrada(producto, usuario, 2)
 

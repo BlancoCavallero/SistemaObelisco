@@ -2,7 +2,7 @@
 
 from rest_framework import serializers
 
-from .models import Categoria, Producto, TipoProducto
+from .models import Categoria, Color, Producto, TipoProducto
 
 
 class CategoriaSerializer(serializers.ModelSerializer):
@@ -17,9 +17,17 @@ class TipoProductoSerializer(serializers.ModelSerializer):
         fields = ["id", "categoria", "nombre"]
 
 
+class ColorAltaSerializer(serializers.Serializer):
+    etiqueta = serializers.CharField(max_length=64)
+
+
 class ProductoSerializer(serializers.ModelSerializer):
     nombre = serializers.ReadOnlyField()
     id_visible = serializers.ReadOnlyField()
+    color = serializers.SlugRelatedField(slug_field="nombre", queryset=Color.objects.all())
+    profundidad_cm = serializers.IntegerField(
+        required=False, allow_null=True, min_value=1, max_value=32767
+    )
     precio_venta = serializers.SerializerMethodField()
     stock = serializers.SerializerMethodField()
 
@@ -32,6 +40,7 @@ class ProductoSerializer(serializers.ModelSerializer):
             "alto_cm",
             "ancho_cm",
             "largo_cm",
+            "profundidad_cm",
             "modelo",
             "nombre",
             "id_visible",
@@ -71,5 +80,6 @@ class ProductoSerializer(serializers.ModelSerializer):
             alto_cm=data["alto_cm"],
             ancho_cm=data["ancho_cm"],
             largo_cm=data["largo_cm"],
+            profundidad_cm=data.get("profundidad_cm"),
             modelo=(data.get("modelo") or "").strip(),
         ).first()

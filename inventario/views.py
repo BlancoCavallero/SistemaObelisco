@@ -137,7 +137,9 @@ class ConteoView(APIView):
     permission_classes = [GestionaNegocio]
 
     def get(self, request):
-        queryset = Producto.objects.select_related("tipo__categoria").filter(activo=True)
+        queryset = Producto.objects.select_related("tipo__categoria", "color").filter(
+            activo=True
+        )
         termino = (request.query_params.get("q") or "").strip()
         for token in termino.split():
             por_id = _filtro_por_id(token)
@@ -146,7 +148,8 @@ class ConteoView(APIView):
             else:
                 queryset = queryset.filter(
                     Q(tipo__nombre__icontains=token)
-                    | Q(color__icontains=token)
+                    | Q(color__nombre__icontains=token)
+                    | Q(color__etiqueta__icontains=token)
                     | Q(modelo__icontains=token)
                 )
 

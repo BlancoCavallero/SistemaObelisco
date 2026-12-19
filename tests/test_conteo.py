@@ -20,7 +20,7 @@ Dos reglas sostienen que el ajuste no invente datos:
 import pytest
 from rest_framework.test import APIClient
 
-from catalogo.models import Producto
+from catalogo.models import Color, Producto
 from inventario.models import Movimiento
 
 
@@ -80,7 +80,7 @@ def test_la_hoja_incluye_articulos_sin_movimientos(cliente, usuario, producto):
 def test_la_hoja_excluye_articulos_dados_de_baja(cliente, usuario, producto):
     Producto.objects.create(
         tipo=producto.tipo,
-        color="negro",
+        color=Color.objects.get(nombre="negro"),
         alto_cm=10,
         ancho_cm=10,
         largo_cm=10,

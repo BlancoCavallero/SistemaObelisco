@@ -2,7 +2,7 @@
 
 import pytest
 
-from catalogo.models import Categoria, Producto, TipoProducto
+from catalogo.models import Categoria, Color, Producto, TipoProducto
 from core.models import Rol, Usuario
 
 
@@ -38,4 +38,5 @@ def tipo(categoria):
 
 @pytest.fixture
 def producto(tipo):
-    return Producto.objects.create(tipo=tipo, color="gris", alto_cm=85, ancho_cm=90, largo_cm=180)
+    color = Color.objects.get(nombre="gris")
+    return Producto.objects.create(tipo=tipo, color=color, alto_cm=85, ancho_cm=90, largo_cm=180)

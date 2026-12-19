@@ -1,15 +1,17 @@
 """Catalog endpoints: search first, create second."""
 
 from django.db.models import Q
+from django.utils.text import slugify
 from rest_framework import generics, status, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.permissions import Opera
 
-from .models import COLORES, Categoria, Producto, TipoProducto
+from .models import Categoria, Color, Producto, TipoProducto
 from .serializers import (
     CategoriaSerializer,
+    ColorAltaSerializer,
     ProductoSerializer,
     TipoProductoSerializer,
 )
@@ -22,12 +24,14 @@ class ProductoBuscarView(generics.ListAPIView):
     serializer_class = ProductoSerializer
 
     def get_queryset(self):
-        queryset = Producto.objects.select_related("tipo__categoria").filter(activo=True)
+        queryset = Producto.objects.select_related("tipo__categoria", "color").filter(
+            activo=True
+        )
         params = self.request.query_params
 
         exactos = (
             ("tipo", "tipo_id"),
-            ("color", "color"),
+            ("color", "color__nombre"),
             ("alto_cm", "alto_cm"),
             ("ancho_cm", "ancho_cm"),
             ("largo_cm", "largo_cm"),
@@ -44,18 +48,19 @@ class ProductoBuscarView(generics.ListAPIView):
         if term:
             queryset = queryset.filter(
                 Q(tipo__nombre__icontains=term)
-                | Q(color__icontains=term)
+                | Q(color__nombre__icontains=term)
+                | Q(color__etiqueta__icontains=term)
                 | Q(modelo__icontains=term)
             )
 
-        return queryset.order_by("tipo__nombre", "color", "alto_cm")
+        return queryset.order_by("tipo__nombre", "color__etiqueta", "alto_cm")
 
 
 class ProductoListCreateView(generics.ListCreateAPIView):
     """Create a product, or refuse and point at the existing one."""
 
     permission_classes = [Opera]
-    queryset = Producto.objects.select_related("tipo__categoria")
+    queryset = Producto.objects.select_related("tipo__categoria", "color")
     serializer_class = ProductoSerializer
 
     def create(self, request, *args, **kwargs):
@@ -101,12 +106,37 @@ class TipoProductoViewSet(viewsets.ModelViewSet):
 
 
 class ColoresView(APIView):
-    """The closed color list. Free text here would create three greys."""
+    """Colors are data: seeded at install and grown from Recepcion without duplicates."""
 
     permission_classes = [Opera]
 
     def get(self, _request):
-        return Response([{"valor": valor, "etiqueta": etiqueta} for valor, etiqueta in COLORES])
+        colores = Color.objects.filter(activo=True)
+        return Response(
+            [{"valor": color.nombre, "etiqueta": color.etiqueta} for color in colores]
+        )
+
+    def post(self, request):
+        serializer = ColorAltaSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        etiqueta = serializer.validated_data["etiqueta"]
+        nombre = slugify(etiqueta)
+        if not nombre:
+            return Response(
+                {"etiqueta": ["La etiqueta no es valida."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if Color.objects.filter(nombre=nombre).exists():
+            return Response(
+                {"detail": "Ya existe un color con ese nombre."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        color = Color.objects.create(nombre=nombre, etiqueta=etiqueta)
+        return Response(
+            {"valor": color.nombre, "etiqueta": color.etiqueta},
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class ProductoDetalleView(generics.RetrieveAPIView):
@@ -118,4 +148,4 @@ class ProductoDetalleView(generics.RetrieveAPIView):
 
     serializer_class = ProductoSerializer
     permission_classes = [Opera]
-    queryset = Producto.objects.select_related("tipo__categoria")
+    queryset = Producto.objects.select_related("tipo__categoria", "color")
