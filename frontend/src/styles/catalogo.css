@@ -2,7 +2,8 @@
   padding: 2.5rem 0 1.25rem;
 }
 
-.cabecera h1 {
+.cabecera h1,
+.cabecera h2 {
   font-size: clamp(1.9rem, 6vw, 3rem);
   line-height: 1.05;
 }
@@ -28,19 +29,32 @@
   flex: 0 0 auto;
   border: 1px solid var(--linea);
   background: transparent;
+  color: var(--tinta);
   border-radius: 999px;
   padding: 0.45rem 0.95rem;
   font-size: 0.85rem;
   transition: transform var(--micro) var(--curva), background-color var(--micro) var(--curva),
-    border-color var(--micro) var(--curva);
+    border-color var(--micro) var(--curva), color var(--micro) var(--curva);
 }
 
-.chip:hover { transform: translateY(-1px); }
+.chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--tinta);
+  background: var(--papel);
+}
+
+.chip:active { transform: translateY(0); }
 
 .chip[aria-pressed="true"] {
   background: var(--tinta);
   border-color: var(--tinta);
   color: var(--papel);
+}
+
+.chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .grilla {
