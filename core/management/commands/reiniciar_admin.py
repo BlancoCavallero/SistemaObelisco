@@ -19,6 +19,24 @@ from core.models import Rol, Usuario
 MINIMO_CLAVE = 8
 
 
+def _usuario_objetivo(pedido):
+    """A quien se le reinicia la clave: el pedido, el del entorno o el administrador que ya hay.
+
+    Si no se indica usuario se busca al administrador existente para no crear una cuenta
+    nueva ni tener que publicar su nombre en un log. Solo si no hay ninguno se usa "admin".
+    """
+    if pedido and pedido.strip():
+        return pedido.strip()
+    de_entorno = (os.environ.get("DJANGO_SUPERUSER_USERNAME") or "").strip()
+    if de_entorno:
+        return de_entorno
+    existente = (
+        Usuario.objects.filter(rol=Rol.ADMIN).order_by("-is_active", "pk").first()
+        or Usuario.objects.filter(is_superuser=True).order_by("-is_active", "pk").first()
+    )
+    return existente.username if existente else "admin"
+
+
 class Command(BaseCommand):
     help = (
         "Deja al usuario indicado como el unico administrador activo y le pone la contrasena "
@@ -29,13 +47,14 @@ class Command(BaseCommand):
         parser.add_argument(
             "--usuario",
             default=None,
-            help="Usuario que queda como administrador (por defecto DJANGO_SUPERUSER_USERNAME).",
+            help=(
+                "Usuario que queda como administrador. Si falta: DJANGO_SUPERUSER_USERNAME, "
+                "o el administrador que ya exista, o 'admin' si no hay ninguno."
+            ),
         )
 
     def handle(self, *args, **opciones):
-        usuario = (
-            opciones["usuario"] or os.environ.get("DJANGO_SUPERUSER_USERNAME") or "admin"
-        ).strip()
+        usuario = _usuario_objetivo(opciones["usuario"])
         clave = (
             os.environ.get("ADMIN_CLAVE") or os.environ.get("DJANGO_SUPERUSER_PASSWORD") or ""
         )

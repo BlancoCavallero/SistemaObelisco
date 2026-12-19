@@ -27,7 +27,7 @@ jobs:
       SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
       DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
       DJANGO_SUPERUSER_USERNAME: ${{ secrets.DJANGO_SUPERUSER_USERNAME }}
-      ADMIN_CLAVE: ${{ secrets.DJANGO_SUPERUSER_PASSWORD }}
+      ADMIN_CLAVE: ${{ secrets.ADMIN_RESET_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -43,8 +43,6 @@ jobs:
           case "$TAREA" in
             estado_usuarios) python manage.py estado_usuarios ;;
             cargar_catalogo) python manage.py cargar_catalogo ;;
-            reiniciar_admin)
-              python manage.py reiniciar_admin --usuario "${DJANGO_SUPERUSER_USERNAME:-admin}"
-              ;;
+            reiniciar_admin) python manage.py reiniciar_admin ;;
             *) echo "Tarea desconocida: $TAREA"; exit 1 ;;
           esac
