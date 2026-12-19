@@ -2,8 +2,8 @@
 
 Es la contraparte de `bootstrap` para cuando el administrador ya existe y hay que volver a
 entrar. No borra usuarios ni historial: deja al usuario indicado como el unico administrador
-activo (los demas administradores pasan a jefatura, igual que hace la API al transferir) y le
-pone la contrasena recibida por entorno o argumento.
+activo (los demas administradores pasan a jefatura sin privilegios de staff ni superusuario) y
+le pone la contrasena recibida por entorno o argumento.
 
 La contrasena nunca se imprime: los logs de un repo publico no son lugar para una credencial.
 """
@@ -12,6 +12,7 @@ import os
 
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import Q
 
 from core.models import Rol, Usuario
 
@@ -56,8 +57,13 @@ class Command(BaseCommand):
             admin.set_password(clave)
             admin.save()
 
+            # No alcanza con bajar el rol: el administrador anterior pudo crearse como
+            # superusuario (bootstrap lo hace) y conservar el acceso al admin de Django.
+            # Se le quitan tambien los privilegios de staff y superusuario.
             otros = (
-                Usuario.objects.filter(rol=Rol.ADMIN).exclude(pk=admin.pk).update(rol=Rol.JEFE)
+                Usuario.objects.exclude(pk=admin.pk)
+                .filter(Q(rol=Rol.ADMIN) | Q(is_superuser=True) | Q(is_staff=True))
+                .update(rol=Rol.JEFE, is_superuser=False, is_staff=False)
             )
 
         if creado:
@@ -66,4 +72,6 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS(f"Administrador reiniciado: {usuario}"))
         self.stdout.write("Queda activo, con rol admin y superusuario.")
         if otros:
-            self.stdout.write(f"Pasaron a jefatura por ser administradores: {otros}.")
+            self.stdout.write(
+                f"Pasaron a jefatura y perdieron los privilegios de administrador: {otros}."
+            )
