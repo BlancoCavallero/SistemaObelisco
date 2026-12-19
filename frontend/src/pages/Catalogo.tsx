@@ -36,7 +36,7 @@ export default function CatalogoPagina() {
   return (
     <div data-ambiente={categoria ?? ""} className="contenedor">
       <header className="cabecera">
-        <h1>Lo que hay en el local</h1>
+        <h1>Catálogo</h1>
         <p>
           Muebles, electrodomésticos, blanquería y todo lo demás. Lo que ves es lo que está
           disponible hoy.
