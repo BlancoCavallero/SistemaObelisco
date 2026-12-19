@@ -164,3 +164,12 @@ publicación sigue siendo decisión del usuario y, por tamaño, va como PR encad
   `HistorialPreciosView`, la ruta del test armada con el pk real y dos casos nuevos (jefe lee
   el historial y producto inexistente da 404). Verificado en sqlite y en Postgres local: 356
   tests verdes en los dos; CI del PR en verde (test, frontend y docker).
+
+**L18 — Restos de catálogo cerrados en `catalogo-gestion` (2026-12-19):** la edición y la baja
+lógica de categorías, tipos y colores llegaron con su propia feature
+(`odd/tasks/catalogo-gestion.md`): PATCH `/api/categorias/<id>/`, `/api/tipos/<id>/` y
+`/api/colores/<slug>/` (todo el personal, baja lógica sin DELETE), listados `?todos=1` para la
+gestión, duplicados en español, gestión dentro de Recepción y la regla de visibilidad (un
+producto de algo desactivado se oculta solo si no tiene existencias). Queda cerrado el pendiente
+"edición/desactivación de colores y categorías" y el "mensaje de duplicado en inglés para
+categoría/tipo".
