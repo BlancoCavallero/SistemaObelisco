@@ -25,9 +25,9 @@ from inventario.models import Movimiento
 
 
 @pytest.fixture
-def cliente(usuario):
+def cliente(jefe):
     api = APIClient()
-    api.force_authenticate(user=usuario)
+    api.force_authenticate(user=jefe)
     return api
 
 
@@ -123,7 +123,7 @@ def test_la_busqueda_acepta_el_id_visible(cliente, usuario, producto):
 # --- registrar el conteo -----------------------------------------------------
 
 
-def test_contar_de_menos_registra_un_ajuste_negativo(cliente, usuario, producto):
+def test_contar_de_menos_registra_un_ajuste_negativo(cliente, jefe, usuario, producto):
     _mov(producto, usuario, 5)
 
     respuesta = _contar(cliente, producto, 3, 5, motivo="Se rompieron dos")
@@ -138,7 +138,7 @@ def test_contar_de_menos_registra_un_ajuste_negativo(cliente, usuario, producto)
     assert ajuste.cantidad == -2
     assert ajuste.estado == "listo"
     assert ajuste.motivo == "Se rompieron dos"
-    assert ajuste.usuario == usuario
+    assert ajuste.usuario == jefe
     assert Movimiento.objects.count() == 2
 
 

@@ -13,9 +13,9 @@ from proveedores.models import CanalContacto, Proveedor
 
 
 @pytest.fixture
-def cliente(usuario):
+def cliente(jefe):
     api = APIClient()
-    api.force_authenticate(user=usuario)
+    api.force_authenticate(user=jefe)
     return api
 
 

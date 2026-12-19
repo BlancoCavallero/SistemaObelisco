@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from catalogo.models import Producto
+from core.permissions import GestionaNegocio, Opera
 from ventas.services import unidades_sin_entregar
 
 from .models import Almacen, EstadoArticulo, Movimiento, Posicion, TipoMovimiento
@@ -32,6 +33,7 @@ def _stock(producto, estado=None, posicion=None):
 
 
 class MovimientoListCreateView(generics.ListCreateAPIView):
+    permission_classes = [Opera]
     queryset = Movimiento.objects.select_related("producto")
     serializer_class = MovimientoSerializer
 
@@ -41,6 +43,8 @@ class MovimientoListCreateView(generics.ListCreateAPIView):
 
 class ArmarView(APIView):
     """Move units from box to assembled. The total does not change."""
+
+    permission_classes = [Opera]
 
     def post(self, request):
         serializer = ArmarSerializer(data=request.data)
@@ -85,6 +89,8 @@ class ArmarView(APIView):
 class TransferirView(APIView):
     """Move units between positions. The total does not change."""
 
+    permission_classes = [Opera]
+
     def post(self, request):
         serializer = TransferirSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -127,6 +133,8 @@ class ConteoView(APIView):
     The sheet lists every active product, including the ones with no movements. Hiding
     those would leave the counter with two physical chairs and nowhere to write them.
     """
+
+    permission_classes = [GestionaNegocio]
 
     def get(self, request):
         queryset = Producto.objects.select_related("tipo__categoria").filter(activo=True)
@@ -271,6 +279,7 @@ class ConteoView(APIView):
 class StockListView(generics.ListAPIView):
     """Current stock per product, derived from the ledger. Nothing is stored."""
 
+    permission_classes = [Opera]
     serializer_class = MovimientoSerializer
 
     def get_queryset(self):
@@ -310,6 +319,8 @@ class HistorialMovimientosView(APIView):
     This is the answer to "why are there 3 and not 7". Without it, a stock adjustment
     is a magic number and the system loses trust the first time something is missing.
     """
+
+    permission_classes = [Opera]
 
     def get(self, _request, pk):
         from django.shortcuts import get_object_or_404
@@ -357,6 +368,8 @@ class StockPorUbicacionView(APIView):
     has to be shown explicitly: hiding it makes the per-store totals disagree with the
     product total, and then nobody trusts either number.
     """
+
+    permission_classes = [Opera]
 
     def get(self, request):
         filas_brutas = (

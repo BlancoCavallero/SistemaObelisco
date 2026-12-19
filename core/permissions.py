@@ -1,4 +1,10 @@
-"""Role-based permissions. The role helpers on Usuario are the single source of truth."""
+"""Role-based permissions. The role helpers on Usuario are the single source of truth.
+
+Three rules, one per role boundary:
+- Opera: load articles, sell and review stock. Every staff role.
+- GestionaNegocio: prices, suppliers, customer accounts, counts and layout. Admin and jefe.
+- EsAdministrador: user management. Only the administrator.
+"""
 
 from rest_framework.permissions import BasePermission
 
@@ -21,3 +27,13 @@ class GestionaNegocio(BasePermission):
     def has_permission(self, request, view):
         usuario = request.user
         return bool(usuario and usuario.is_authenticated and usuario.puede_gestionar_negocio())
+
+
+class Opera(BasePermission):
+    """Load articles, sell and review stock: every staff role."""
+
+    message = "Necesitas una sesion del personal."
+
+    def has_permission(self, request, view):
+        usuario = request.user
+        return bool(usuario and usuario.is_authenticated and usuario.puede_operar())

@@ -5,6 +5,8 @@ from rest_framework import generics, status, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.permissions import Opera
+
 from .models import COLORES, Categoria, Producto, TipoProducto
 from .serializers import (
     CategoriaSerializer,
@@ -16,6 +18,7 @@ from .serializers import (
 class ProductoBuscarView(generics.ListAPIView):
     """Find candidates before creating anything."""
 
+    permission_classes = [Opera]
     serializer_class = ProductoSerializer
 
     def get_queryset(self):
@@ -51,6 +54,7 @@ class ProductoBuscarView(generics.ListAPIView):
 class ProductoListCreateView(generics.ListCreateAPIView):
     """Create a product, or refuse and point at the existing one."""
 
+    permission_classes = [Opera]
     queryset = Producto.objects.select_related("tipo__categoria")
     serializer_class = ProductoSerializer
 
@@ -75,6 +79,7 @@ class ProductoListCreateView(generics.ListCreateAPIView):
 class CategoriaViewSet(viewsets.ModelViewSet):
     """Categories grow as the business adds lines: they are data, not code."""
 
+    permission_classes = [Opera]
     serializer_class = CategoriaSerializer
     pagination_class = None
 
@@ -83,6 +88,7 @@ class CategoriaViewSet(viewsets.ModelViewSet):
 
 
 class TipoProductoViewSet(viewsets.ModelViewSet):
+    permission_classes = [Opera]
     serializer_class = TipoProductoSerializer
     pagination_class = None
 
@@ -97,6 +103,8 @@ class TipoProductoViewSet(viewsets.ModelViewSet):
 class ColoresView(APIView):
     """The closed color list. Free text here would create three greys."""
 
+    permission_classes = [Opera]
+
     def get(self, _request):
         return Response([{"valor": valor, "etiqueta": etiqueta} for valor, etiqueta in COLORES])
 
@@ -109,4 +117,5 @@ class ProductoDetalleView(generics.RetrieveAPIView):
     """
 
     serializer_class = ProductoSerializer
+    permission_classes = [Opera]
     queryset = Producto.objects.select_related("tipo__categoria")

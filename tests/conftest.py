@@ -3,7 +3,7 @@
 import pytest
 
 from catalogo.models import Categoria, Producto, TipoProducto
-from core.models import Usuario
+from core.models import Rol, Usuario
 
 
 @pytest.fixture(autouse=True)
@@ -16,7 +16,14 @@ def sin_tls(settings):
 
 @pytest.fixture
 def usuario(db):
+    """An empleado: the counter, the warehouse, receiving. Can operate, cannot manage."""
     return Usuario.objects.create_user(username="diego", password="clave-segura-1")
+
+
+@pytest.fixture
+def jefe(db):
+    """A jefe: runs the business (prices, suppliers, accounts, counts), not users."""
+    return Usuario.objects.create_user(username="jefe", password="clave-jefe-1", rol=Rol.JEFE)
 
 
 @pytest.fixture
