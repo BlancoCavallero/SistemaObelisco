@@ -1,6 +1,7 @@
-export type Categoria = { id: number; nombre: string };
-export type Tipo = { id: number; nombre: string; categoria: number };
+export type Categoria = { id: number; nombre: string; activo: boolean };
+export type Tipo = { id: number; nombre: string; categoria: number; activo: boolean };
 export type Color = { valor: string; etiqueta: string };
+export type ColorGestion = { valor: string; etiqueta: string; activo: boolean };
 
 export type Producto = {
   id: number;
@@ -92,13 +93,22 @@ export const api = {
     enviar<Perfil>("/api/auth/login/", { username, password }),
   logout: () => enviar<void>("/api/auth/logout/", {}),
   categorias: () => pedir<Categoria[]>("/api/categorias/"),
+  categoriasTodas: () => pedir<Categoria[]>("/api/categorias/?todos=1"),
   crearCategoria: (nombre: string) => enviar<Categoria>("/api/categorias/", { nombre }),
+  editarCategoria: (id: number, datos: { nombre?: string; activo?: boolean }) =>
+    parchear<Categoria>(`/api/categorias/${id}/`, datos),
   tipos: (categoria?: number) =>
     pedir<Tipo[]>(`/api/tipos/${categoria ? `?categoria=${categoria}` : ""}`),
+  tiposTodos: () => pedir<Tipo[]>("/api/tipos/?todos=1"),
   crearTipo: (categoria: number, nombre: string) =>
     enviar<Tipo>("/api/tipos/", { categoria, nombre }),
+  editarTipo: (id: number, datos: { nombre?: string; activo?: boolean }) =>
+    parchear<Tipo>(`/api/tipos/${id}/`, datos),
   colores: () => pedir<Color[]>("/api/colores/"),
+  coloresTodos: () => pedir<ColorGestion[]>("/api/colores/?todos=1"),
   crearColor: (etiqueta: string) => enviar<Color>("/api/colores/", { etiqueta }),
+  editarColor: (valor: string, datos: { etiqueta?: string; activo?: boolean }) =>
+    parchear<ColorGestion>(`/api/colores/${encodeURIComponent(valor)}/`, datos),
   catalogo: (categoria?: string) =>
     pedir<Catalogo>(`/api/catalogo/${categoria ? `?categoria=${encodeURIComponent(categoria)}` : ""}`),
   buscar: (filtros: Record<string, string | number>) => {

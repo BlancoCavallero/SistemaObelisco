@@ -1,10 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
-import { api, type Categoria, type Color, type Perfil, type Producto, type Tipo } from "../api";
+import {
+  api,
+  type Categoria,
+  type ColorGestion,
+  type Perfil,
+  type Producto,
+  type Tipo,
+} from "../api";
 import Barra from "../components/Barra";
 
 type Entrada = "entrada_compra" | "entrada_inventario_inicial";
 
 type Alta = "categoria" | "tipo" | "color";
+
+type Clase = "categoria" | "tipo" | "color";
+
+// Fila del catalogo en edicion: la clave es el id o, en colores, el slug del valor.
+type Renombre = { clase: Clase; clave: string; valor: string };
 
 function AltaEnLinea({
   etiqueta,
@@ -54,10 +66,126 @@ function AltaEnLinea({
   );
 }
 
+// Mismo patron que el alta en linea, pero para renombrar una fila ya existente.
+function RenombreEnLinea({
+  etiqueta,
+  valor,
+  ocupado,
+  onCambiar,
+  onGuardar,
+  onCancelar,
+}: {
+  etiqueta: string;
+  valor: string;
+  ocupado: boolean;
+  onCambiar: (valor: string) => void;
+  onGuardar: () => void;
+  onCancelar: () => void;
+}) {
+  return (
+    <div className="alta-linea">
+      <label>
+        {etiqueta}
+        <input
+          value={valor}
+          autoFocus
+          onChange={(e) => onCambiar(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              onGuardar();
+            }
+          }}
+        />
+      </label>
+      <div className="acciones">
+        <button
+          className="secundario"
+          type="button"
+          onClick={onGuardar}
+          disabled={ocupado || !valor.trim()}
+        >
+          {ocupado ? "Guardando…" : "Guardar"}
+        </button>
+        <button className="link-fino" type="button" onClick={onCancelar}>
+          Cancelar
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function FilaGestion({
+  nombre,
+  activo,
+  ocupado,
+  editando,
+  valorEdicion,
+  etiquetaEdicion,
+  onCambiarEdicion,
+  onEmpezar,
+  onGuardar,
+  onCancelar,
+  onAlternar,
+}: {
+  nombre: string;
+  activo: boolean;
+  ocupado: boolean;
+  editando: boolean;
+  valorEdicion: string;
+  etiquetaEdicion: string;
+  onCambiarEdicion: (valor: string) => void;
+  onEmpezar: () => void;
+  onGuardar: () => void;
+  onCancelar: () => void;
+  onAlternar: () => void;
+}) {
+  return (
+    <li className={activo ? "gestion-fila" : "gestion-fila inactivo"}>
+      {editando ? (
+        <RenombreEnLinea
+          etiqueta={etiquetaEdicion}
+          valor={valorEdicion}
+          ocupado={ocupado}
+          onCambiar={onCambiarEdicion}
+          onGuardar={onGuardar}
+          onCancelar={onCancelar}
+        />
+      ) : (
+        <>
+          <span className="gestion-nombre">{nombre}</span>
+          <div className="acciones">
+            <button
+              className="link-fino"
+              type="button"
+              onClick={onEmpezar}
+              disabled={ocupado}
+              aria-label={`Renombrar ${nombre}`}
+            >
+              Renombrar
+            </button>
+            <button
+              className="link-fino"
+              type="button"
+              onClick={onAlternar}
+              disabled={ocupado}
+              aria-label={`${activo ? "Desactivar" : "Activar"} ${nombre}`}
+            >
+              {activo ? "Desactivar" : "Activar"}
+            </button>
+          </div>
+        </>
+      )}
+    </li>
+  );
+}
+
 export default function Recepcion({ perfil, onSalir }: { perfil: Perfil; onSalir: () => void }) {
+  // Las tres listas traen tambien los inactivos: los selectores filtran por activo
+  // y el bloque de gestion los muestra atenuados para poder reactivarlos.
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [tipos, setTipos] = useState<Tipo[]>([]);
-  const [colores, setColores] = useState<Color[]>([]);
+  const [colores, setColores] = useState<ColorGestion[]>([]);
 
   const [categoria, setCategoria] = useState<number | "">("");
   const [tipo, setTipo] = useState<number | "">("");
@@ -71,6 +199,7 @@ export default function Recepcion({ perfil, onSalir }: { perfil: Perfil; onSalir
 
   const [alta, setAlta] = useState<Alta | null>(null);
   const [nuevoNombre, setNuevoNombre] = useState("");
+  const [renombre, setRenombre] = useState<Renombre | null>(null);
 
   const [parecidos, setParecidos] = useState<Producto[] | null>(null);
   const [elegido, setElegido] = useState<Producto | null>(null);
@@ -81,20 +210,32 @@ export default function Recepcion({ perfil, onSalir }: { perfil: Perfil; onSalir
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
 
+  const categoriasActivas = useMemo(() => categorias.filter((c) => c.activo), [categorias]);
+  const tiposDeCategoria = useMemo(
+    () => tipos.filter((t) => t.activo && t.categoria === categoria),
+    [tipos, categoria],
+  );
+  const coloresActivos = useMemo(() => colores.filter((c) => c.activo), [colores]);
+
+  async function recargarCatalogo() {
+    const [cats, tips, cols] = await Promise.all([
+      api.categoriasTodas().catch(() => null),
+      api.tiposTodos().catch(() => null),
+      api.coloresTodos().catch(() => null),
+    ]);
+    if (cats) setCategorias(cats);
+    if (tips) setTipos(tips);
+    if (cols) setColores(cols);
+  }
+
   useEffect(() => {
-    api.categorias().then(setCategorias).catch(() => setCategorias([]));
-    api.colores().then(setColores).catch(() => setColores([]));
+    recargarCatalogo();
   }, []);
 
   useEffect(() => {
     setTipo("");
     // Un tipo nuevo pertenece a la categoria anterior: si cambia, se cierra el alta.
     setAlta((actual) => (actual === "tipo" ? null : actual));
-    if (categoria === "") {
-      setTipos([]);
-      return;
-    }
-    api.tipos(categoria).then(setTipos).catch(() => setTipos([]));
   }, [categoria]);
 
   const completo = useMemo(
@@ -112,6 +253,7 @@ export default function Recepcion({ perfil, onSalir }: { perfil: Perfil; onSalir
     setMensaje(null);
     setNuevoNombre("");
     setAlta(cual);
+    setRenombre(null);
   }
 
   function cerrarAlta() {
@@ -133,20 +275,17 @@ export default function Recepcion({ perfil, onSalir }: { perfil: Perfil; onSalir
     try {
       if (alta === "categoria") {
         const nueva = await api.crearCategoria(nombre);
-        const lista = await api.categorias().catch(() => [nueva]);
-        setCategorias(lista);
+        await recargarCatalogo();
         setCategoria(nueva.id);
         setMensaje(`Se agregó la categoría "${nueva.nombre}".`);
       } else if (alta === "tipo") {
         const nuevo = await api.crearTipo(categoria as number, nombre);
-        const lista = await api.tipos(categoria as number).catch(() => [nuevo]);
-        setTipos(lista);
+        await recargarCatalogo();
         setTipo(nuevo.id);
         setMensaje(`Se agregó el tipo "${nuevo.nombre}".`);
       } else {
         const nuevo = await api.crearColor(nombre);
-        const lista = await api.colores().catch(() => [nuevo]);
-        setColores(lista);
+        await recargarCatalogo();
         setColor(nuevo.valor);
         setMensaje(`Se agregó el color "${nuevo.etiqueta}".`);
       }
@@ -157,6 +296,107 @@ export default function Recepcion({ perfil, onSalir }: { perfil: Perfil; onSalir
     } finally {
       setOcupado(false);
     }
+  }
+
+  function empezarRenombre(clase: Clase, clave: string, valor: string) {
+    setError(null);
+    setMensaje(null);
+    setAlta(null);
+    setNuevoNombre("");
+    setRenombre({ clase, clave, valor });
+  }
+
+  function cambiarValorRenombre(valor: string) {
+    setRenombre((actual) => (actual ? { ...actual, valor } : actual));
+  }
+
+  async function guardarRenombre() {
+    if (!renombre) return;
+    const nombre = renombre.valor.trim();
+    if (!nombre) return;
+
+    setOcupado(true);
+    setError(null);
+    setMensaje(null);
+    try {
+      if (renombre.clase === "categoria") {
+        const id = Number(renombre.clave);
+        const actualizada = await api.editarCategoria(id, { nombre });
+        setRenombre(null);
+        // Renombrar cambia el codigo visible de sus productos: los tipos elegidos
+        // dejan de ofrecerse hasta volver a elegirlos.
+        if (categoria === id) setTipo("");
+        await recargarCatalogo();
+        setMensaje(`La categoría quedó como ${actualizada.nombre}.`);
+      } else if (renombre.clase === "tipo") {
+        const actualizado = await api.editarTipo(Number(renombre.clave), { nombre });
+        setRenombre(null);
+        await recargarCatalogo();
+        setMensaje(`El tipo quedó como ${actualizado.nombre}.`);
+      } else {
+        const anterior = renombre.clave;
+        const actualizado = await api.editarColor(anterior, { etiqueta: nombre });
+        setRenombre(null);
+        // Renombrar un color recalcula su slug: si estaba elegido, seguir el valor nuevo.
+        if (color === anterior) setColor(actualizado.valor);
+        await recargarCatalogo();
+        setMensaje(`El color quedó como ${actualizado.etiqueta}.`);
+      }
+    } catch (causa) {
+      setError((causa as Error).message);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  async function alternarActivo(clase: Clase, clave: string, activo: boolean) {
+    setOcupado(true);
+    setError(null);
+    setMensaje(null);
+    try {
+      if (clase === "categoria") {
+        const id = Number(clave);
+        const actualizada = await api.editarCategoria(id, { activo: !activo });
+        // Si se desactiva la categoria elegida, se limpia la seleccion y sus tipos.
+        if (!actualizada.activo && categoria === id) {
+          setCategoria("");
+          setTipo("");
+        }
+        await recargarCatalogo();
+        setMensaje(
+          actualizada.activo
+            ? `${actualizada.nombre} quedó activa.`
+            : `${actualizada.nombre} quedó inactiva.`,
+        );
+      } else if (clase === "tipo") {
+        const id = Number(clave);
+        const actualizado = await api.editarTipo(id, { activo: !activo });
+        if (!actualizado.activo && tipo === id) setTipo("");
+        await recargarCatalogo();
+        setMensaje(
+          actualizado.activo
+            ? `El tipo ${actualizado.nombre} quedó activo.`
+            : `El tipo ${actualizado.nombre} quedó inactivo.`,
+        );
+      } else {
+        const actualizado = await api.editarColor(clave, { activo: !activo });
+        if (!actualizado.activo && color === clave) setColor("");
+        await recargarCatalogo();
+        setMensaje(
+          actualizado.activo
+            ? `El color ${actualizado.etiqueta} quedó activo.`
+            : `El color ${actualizado.etiqueta} quedó inactivo.`,
+        );
+      }
+    } catch (causa) {
+      setError((causa as Error).message);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  function nombreDeCategoria(id: number): string {
+    return categorias.find((c) => c.id === id)?.nombre ?? "—";
   }
 
   async function buscar() {
@@ -233,7 +473,7 @@ export default function Recepcion({ perfil, onSalir }: { perfil: Perfil; onSalir
             Categoría
             <select value={categoria} onChange={(e) => setCategoria(e.target.value ? Number(e.target.value) : "")}>
               <option value="">Elegí…</option>
-              {categorias.map((c) => (
+              {categoriasActivas.map((c) => (
                 <option key={c.id} value={c.id}>{c.nombre}</option>
               ))}
             </select>
@@ -257,9 +497,9 @@ export default function Recepcion({ perfil, onSalir }: { perfil: Perfil; onSalir
         <div className="campo">
           <label>
             Tipo de artículo
-            <select value={tipo} onChange={(e) => setTipo(e.target.value ? Number(e.target.value) : "")} disabled={!tipos.length}>
-              <option value="">{tipos.length ? "Elegí…" : "Primero la categoría"}</option>
-              {tipos.map((t) => (
+            <select value={tipo} onChange={(e) => setTipo(e.target.value ? Number(e.target.value) : "")} disabled={!tiposDeCategoria.length}>
+              <option value="">{tiposDeCategoria.length ? "Elegí…" : "Primero la categoría"}</option>
+              {tiposDeCategoria.map((t) => (
                 <option key={t.id} value={t.id}>{t.nombre}</option>
               ))}
             </select>
@@ -285,7 +525,7 @@ export default function Recepcion({ perfil, onSalir }: { perfil: Perfil; onSalir
             Color
             <select value={color} onChange={(e) => setColor(e.target.value)}>
               <option value="">Elegí…</option>
-              {colores.map((c) => (
+              {coloresActivos.map((c) => (
                 <option key={c.valor} value={c.valor}>{c.etiqueta}</option>
               ))}
             </select>
@@ -331,6 +571,95 @@ export default function Recepcion({ perfil, onSalir }: { perfil: Perfil; onSalir
           Buscar
         </button>
       </section>
+
+      <details className="gestion-catalogo">
+        <summary>Gestionar catálogo</summary>
+
+        <section className="gestion-grupo" aria-label="Categorías">
+          <h2 className="titulo-seccion">Categorías</h2>
+          <p className="gestion-nota">
+            Renombrar cambia el prefijo del código visible de sus productos (por ejemplo
+            MUE-0012).
+          </p>
+          {categorias.length === 0 ? (
+            <p className="gestion-nota">Todavía no hay categorías cargadas.</p>
+          ) : (
+            <ul className="gestion-filas">
+              {categorias.map((c) => (
+                <FilaGestion
+                  key={c.id}
+                  nombre={c.nombre}
+                  activo={c.activo}
+                  ocupado={ocupado}
+                  editando={renombre?.clase === "categoria" && renombre.clave === String(c.id)}
+                  valorEdicion={renombre?.clase === "categoria" ? renombre.valor : ""}
+                  etiquetaEdicion="Nuevo nombre de la categoría"
+                  onCambiarEdicion={cambiarValorRenombre}
+                  onEmpezar={() => empezarRenombre("categoria", String(c.id), c.nombre)}
+                  onGuardar={guardarRenombre}
+                  onCancelar={() => setRenombre(null)}
+                  onAlternar={() => alternarActivo("categoria", String(c.id), c.activo)}
+                />
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="gestion-grupo" aria-label="Tipos">
+          <h2 className="titulo-seccion">Tipos</h2>
+          {tipos.length === 0 ? (
+            <p className="gestion-nota">Todavía no hay tipos cargados.</p>
+          ) : (
+            <ul className="gestion-filas">
+              {tipos.map((t) => {
+                const nombre = `${nombreDeCategoria(t.categoria)} / ${t.nombre}`;
+                return (
+                  <FilaGestion
+                    key={t.id}
+                    nombre={nombre}
+                    activo={t.activo}
+                    ocupado={ocupado}
+                    editando={renombre?.clase === "tipo" && renombre.clave === String(t.id)}
+                    valorEdicion={renombre?.clase === "tipo" ? renombre.valor : ""}
+                    etiquetaEdicion="Nuevo nombre del tipo"
+                    onCambiarEdicion={cambiarValorRenombre}
+                    onEmpezar={() => empezarRenombre("tipo", String(t.id), t.nombre)}
+                    onGuardar={guardarRenombre}
+                    onCancelar={() => setRenombre(null)}
+                    onAlternar={() => alternarActivo("tipo", String(t.id), t.activo)}
+                  />
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        <section className="gestion-grupo" aria-label="Colores">
+          <h2 className="titulo-seccion">Colores</h2>
+          {colores.length === 0 ? (
+            <p className="gestion-nota">Todavía no hay colores cargados.</p>
+          ) : (
+            <ul className="gestion-filas">
+              {colores.map((c) => (
+                <FilaGestion
+                  key={c.valor}
+                  nombre={c.etiqueta}
+                  activo={c.activo}
+                  ocupado={ocupado}
+                  editando={renombre?.clase === "color" && renombre.clave === c.valor}
+                  valorEdicion={renombre?.clase === "color" ? renombre.valor : ""}
+                  etiquetaEdicion="Nuevo nombre del color"
+                  onCambiarEdicion={cambiarValorRenombre}
+                  onEmpezar={() => empezarRenombre("color", c.valor, c.etiqueta)}
+                  onGuardar={guardarRenombre}
+                  onCancelar={() => setRenombre(null)}
+                  onAlternar={() => alternarActivo("color", c.valor, c.activo)}
+                />
+              ))}
+            </ul>
+          )}
+        </section>
+      </details>
 
       {parecidos !== null && (
         <section className="resultado" aria-live="polite">
