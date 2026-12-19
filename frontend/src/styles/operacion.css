@@ -2,16 +2,143 @@
 
 .estrecho { max-width: 34rem; }
 
+/* Barra del personal: mismo lenguaje que la portada y fija arriba. Vive dentro del
+   contenedor de 34rem, asi que se sale por margen negativo simetrico (nunca 100vw)
+   para llegar a los bordes sin abrir scroll horizontal; el sticky conserva su lugar
+   en el flujo, por eso el contenido de la pagina arranca debajo. */
 .barra {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 1rem;
-  padding: 1rem 0 0;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin: 0 -1rem;
+  padding: 0.55rem 1rem;
+  background: var(--papel);
+  border-bottom: 1px solid var(--linea);
   font-size: 0.85rem;
   color: var(--tenue);
 }
+
+/* Marca: mismo bloque que .portada-marca, en la escala de la barra. */
+.barra-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.25rem;
+  color: var(--tinta);
+  text-decoration: none;
+  border-radius: 999px;
+}
+
+.barra-logo {
+  width: 22px;
+  height: auto;
+  color: var(--tinta);
+}
+
+.barra-marca-nombre {
+  font-family: Georgia, "Bitter", serif;
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Secciones como pills: fila propia, envuelven si el rol tiene muchas; en angosto
+   pasan a scroll horizontal (ver media query). */
+.barra-enlaces {
+  order: 3;
+  flex: 1 1 100%;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.barra-pildora {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  min-height: 2rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinta);
+  font-size: 0.8rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform var(--micro) var(--curva), background-color var(--micro) var(--curva),
+    border-color var(--micro) var(--curva), color var(--micro) var(--curva);
+}
+
+.barra-pildora:hover {
+  transform: translateY(-1px);
+  border-color: var(--tinta);
+  background: var(--ambiente);
+}
+
+.barra-pildora:active { transform: translateY(0); }
+
+/* La seccion actual manda: tinta llena y texto papel, como el chip activo. */
+.barra .barra-pildora[aria-current="page"] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--papel);
+  text-decoration: none;
+}
+
+.barra .barra-pildora[aria-current="page"]:hover { border-color: var(--tenue); }
+
+.barra-sesion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.barra-chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  color: var(--tenue);
+  font-size: 0.78rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.barra-salir {
+  display: inline-grid;
+  place-items: center;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinta);
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
+  transition: transform var(--micro) var(--curva), background-color var(--micro) var(--curva),
+    border-color var(--micro) var(--curva);
+}
+
+.barra-salir:hover {
+  transform: translateY(-1px);
+  border-color: var(--tinta);
+  background: var(--ambiente);
+}
+
+.barra-salir:active { transform: translateY(0); }
 
 .link-fino {
   background: none;
@@ -33,18 +160,11 @@
   cursor: not-allowed;
 }
 
-.barra-enlaces,
-.barra-sesion,
 .acciones {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-}
-
-.barra a[aria-current="page"] {
-  color: var(--tinta);
-  text-decoration: none;
 }
 
 .linea-usuario {
@@ -307,4 +427,31 @@ code {
   width: 1.15rem;
   height: 1.15rem;
   min-height: 0;
+}
+
+/* En angosto las secciones scrollean en una sola fila: la barra no crece de alto ni
+   tapa el contenido. El padding vertical con margen negativo deja lugar al foco. */
+@media (max-width: 480px) {
+  .barra { gap: 0.35rem 0.5rem; padding-block: 0.5rem; }
+
+  .barra-enlaces {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-block: 0.35rem;
+    margin-block: -0.35rem;
+  }
+
+  .barra-enlaces::-webkit-scrollbar { display: none; }
+
+  .barra-pildora { padding: 0.3rem 0.7rem; font-size: 0.78rem; }
+  .barra-chip { font-size: 0.74rem; }
+  .barra-salir { min-height: 2.1rem; padding: 0.3rem 0.8rem; font-size: 0.78rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-pildora:hover,
+  .barra-salir:hover {
+    transform: none;
+  }
 }

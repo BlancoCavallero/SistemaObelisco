@@ -16,6 +16,11 @@ Citas verbatim del pedido del usuario (2026-12-19).
   derecha"
 - **S5** — "luego manteniendo la paleta de colores modernizaremos un poco los demas botones"
 - **S6** — "tomo como ejemplo el front del proyecto intellops"
+- **S7** — "lo que hay en el local cambiara por catalogo"
+- **S8** — "tambien modificaremos el header que ve el usuario" → aclarado: la barra del
+  personal logueado, con el mismo lenguaje que la portada y fija arriba: marca Obelisco a la
+  izquierda, las secciones como pills con la actual marcada, y a la derecha el chip con
+  nombre · rol y Salir.
 
 Notas de diseño derivadas:
 - La portada (`/`) queda en dos actos: el hero de marca (pantalla completa, centrado, igual
@@ -38,6 +43,8 @@ Notas de diseño derivadas:
 | T1 | S1-S4, S6 | inline | Portada: header con marca e "Iniciar sesión" a la derecha, hero sin botones, sección del catálogo completo revelada al scrollear (transición fluida + tarjetas escalonadas, reduced-motion respetado) | |
 | T2 | S1, S5, S6 | inline | Botones modernizados manteniendo la paleta: principal, secundario, chips, opciones y enlaces de barra | |
 | T3 | S1-S6 | inline | Verificación (`npm run build`, rutas existentes), docs y cierre | |
+| T4 | S7 | inline | El título "Lo que hay en el local" pasa a "Catálogo" en la portada y en `/catalogo` | PR #25 |
+| T5 | S8 | inline | Barra del personal: sticky arriba con marca Obelisco, secciones como pills (actual marcada), chip nombre · rol y Salir | |
 
 ## Log
 
@@ -47,3 +54,9 @@ Notas de diseño derivadas:
   catalogo desaparecera y el boton de personal pasara a ser de iniciar secion y estara en el
   header a la derecha, luego manteniendo la paleta de colores modernizaremos un poco los demas
   botones, tomo como ejemplo el front del proyecto intellops"
+
+- **L2** (2026-12-19) — Pedido verbatim: "bien, lo que hay en el local cambiara por catalogo y
+  tambien modificaremos el header que ve el usuario". Aclaración por opción: el header es la
+  barra del personal logueado y el cambio elegido es "Mismo lenguaje que la portada y barra
+  fija arriba": marca Obelisco a la izquierda, secciones como pills/chips con la actual
+  marcada, chip con nombre · rol y Salir a la derecha, sticky con fondo papel y borde.
