@@ -47,10 +47,10 @@ Notas de diseño derivadas (propuesta, validar en implementación):
 | T3 | S1-S4, S8 | inline | Página Usuarios en frontend (`/usuarios`, solo admin visible en menú) | c3739ac |
 | T4 | S1-S4 | inline | Enforcement por rol en backend: permisos DRF por endpoint (empleado: recepción/venta/depósito; jefe: todo menos usuarios) | 83883c3 |
 | T5 | S1-S4 | inline | Frontend: ocultar/bloquear rutas según rol, menú por rol, perfil con rol | c3739ac |
-| T6 | S5 | inline | Modelo `Color` + migración de datos desde COLORES, `Producto.color` a FK, endpoint GET/POST `/api/colores/` (admin/jefe crean), tests | |
+| T6 | S5 | inline | Modelo `Color` + migración de datos desde COLORES, `Producto.color` a FK, endpoint GET/POST `/api/colores/` (admin/jefe crean), tests | b23d5b8 |
 | T7 | S5 | inline | UI: alta de color y categoría/tipo en línea desde Recepción y sección de gestión | |
-| T8 | S6 | inline | `profundidad_cm` opcional: modelo, migración, serializers, cadena de medidas, formularios frontend, tests | |
-| T9 | S7 | inline | Extracción de datos de `docs/catalogos/` (PDFs + imagen de WhatsApp con OCR/visión) a dataset estructurado | |
+| T8 | S6 | inline | `profundidad_cm` opcional: modelo, migración, serializers, cadena de medidas, formularios frontend, tests | b23d5b8 |
+| T9 | S7 | inline | Extracción de datos de `docs/catalogos/` (PDFs + imagen de WhatsApp con OCR/visión) a dataset estructurado | e55d3c2 |
 | T10 | S7 | inline | Management command `cargar_catalogo` idempotente: categorías/tipos/colores/productos/precios de lista desde el dataset; corrido en dev | |
 | T11 | S1-S7 | inline | Docs: actualizar `docs/relevamiento/mvp.md` (item 8, 3 roles), diseño y pendientes; cerrar feature | |
 
@@ -99,3 +99,22 @@ corte: el próximo slice arranca en T3 y no lleva más cambios de backend de usu
 **Slice 3 cerrado en `c3739ac`** (T3 + T5): 1.624 líneas sobre `origin/main` en 8 commits. La
 publicación sigue siendo decisión del usuario y, por tamaño, va como PR encadenado por slices
 (S1 roles+usuarios, S2 permisos, S3 frontend, S4 colores+profundidad). Próximo slice: T6 + T8.
+- **L10** (2026-12-19) — T6 + T8 commiteadas (`b23d5b8`), 347 tests verdes. `Color` es modelo
+  (semilla de 15 en la migración `0003`, `Producto.color` FK), `POST /api/colores/` recibe
+  `etiqueta` y deriva el nombre con slugify, y `GET /api/colores/` mantiene la forma
+  `{valor, etiqueta}`. `profundidad_cm` (migración `0004`) es nullable y va como cuarto número
+  de `medidas`; la restricción única lleva una variante parcial para los productos sin
+  profundidad porque en SQL dos NULL son distintos. La FK obligó a ampliar la superficie de
+  edición a `inventario/views.py` (la búsqueda del conteo consultaba `color__icontains`) y a
+  `core/management/commands/seed_demo.py`. `6738474` suma `profundidad_cm` a la búsqueda de
+  duplicados que usa Recepción.
+- **L11** (2026-12-19) — T9 commiteada (`e55d3c2`): dataset de 2 categorías, 14 tipos,
+  15 colores y 32 productos. Ningún catálogo trae color ni precio, 14 de 32 no tienen las tres
+  medidas, y la imagen de WhatsApp son lustres de madera (no colores del sistema). Todo hueco
+  queda anotado en `notas` y en `catalogo/datos/README.md`; no se inventó ningún dato.
+- **L12** (2026-12-19) — Decisión del usuario para T10, ante los 32 productos sin color y los
+  14 sin medidas: **color marcador "Sin especificar" + cargar solo los 18 con medidas
+  completas**; los 14 incompletos quedan documentados hasta que se midan en el local. No se
+  afloja el modelo.
+
+**Slice 4 cerrado en `e55d3c2`** (T6 + T8 + T9, más `6738474`): próximo slice T7 + T10.
