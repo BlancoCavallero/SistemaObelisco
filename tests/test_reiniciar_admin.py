@@ -116,3 +116,17 @@ def test_estado_usuarios_cuenta_sin_listar_nombres(db):
     assert "Administradores activos: 1" in texto
     assert "diego" not in texto
     assert "fede" not in texto
+
+
+def test_sin_usuario_reinicia_al_administrador_que_ya_existe(db, monkeypatch):
+    viejo = Usuario.objects.create_superuser(username="fede", password="vieja-clave-1")
+    viejo.rol = Rol.ADMIN
+    viejo.save()
+
+    salida = _correr(monkeypatch)
+
+    viejo.refresh_from_db()
+    assert viejo.check_password(CLAVE)
+    assert Usuario.objects.filter(rol=Rol.ADMIN).count() == 1
+    assert not Usuario.objects.filter(username="admin").exists()
+    assert "Administrador reiniciado: fede" in salida
