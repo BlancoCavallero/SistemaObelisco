@@ -1,0 +1,50 @@
+name: Mantenimiento
+
+# Tareas de operacion contra la base de produccion (Neon). No deploya: corre un
+# management command con la conexion directa y termina. Solo se dispara a mano y solo
+# desde main; los secretos van por entorno y nunca se imprimen.
+on:
+  workflow_dispatch:
+    inputs:
+      tarea:
+        description: Que correr
+        type: choice
+        required: true
+        options:
+          - estado_usuarios
+          - cargar_catalogo
+          - reiniciar_admin
+
+concurrency:
+  group: mantenimiento
+  cancel-in-progress: false
+
+jobs:
+  tarea:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
+      DJANGO_SUPERUSER_USERNAME: ${{ secrets.DJANGO_SUPERUSER_USERNAME }}
+      ADMIN_CLAVE: ${{ secrets.DJANGO_SUPERUSER_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+      - name: Correr la tarea
+        env:
+          TAREA: ${{ inputs.tarea }}
+        run: |
+          case "$TAREA" in
+            estado_usuarios) python manage.py estado_usuarios ;;
+            cargar_catalogo) python manage.py cargar_catalogo ;;
+            reiniciar_admin)
+              python manage.py reiniciar_admin --usuario "${DJANGO_SUPERUSER_USERNAME:-admin}"
+              ;;
+            *) echo "Tarea desconocida: $TAREA"; exit 1 ;;
+          esac
