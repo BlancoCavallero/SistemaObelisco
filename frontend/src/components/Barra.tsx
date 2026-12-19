@@ -1,4 +1,5 @@
 import type { Perfil } from "../api";
+import LogoObelisco from "./LogoObelisco";
 import { etiquetaRol, rutaActual, seccionParaRuta, seccionesDelMenu } from "../roles";
 
 export default function Barra({ perfil, onSalir }: { perfil: Perfil; onSalir: () => void }) {
@@ -6,12 +7,16 @@ export default function Barra({ perfil, onSalir }: { perfil: Perfil; onSalir: ()
 
   return (
     <nav className="barra" aria-label="Secciones">
+      <a className="barra-marca" href="/" aria-label="Obelisco, inicio">
+        <LogoObelisco className="barra-logo" />
+        <span className="barra-marca-nombre">Obelisco</span>
+      </a>
       <span className="barra-enlaces">
         {seccionesDelMenu(perfil).map((seccion) => (
           <a
             key={seccion.clave}
             href={seccion.ruta}
-            className="link-fino"
+            className="barra-pildora"
             aria-current={seccion.clave === actual ? "page" : undefined}
           >
             {seccion.etiqueta}
@@ -19,10 +24,10 @@ export default function Barra({ perfil, onSalir }: { perfil: Perfil; onSalir: ()
         ))}
       </span>
       <span className="barra-sesion">
-        <span>
+        <span className="barra-chip">
           {perfil.nombre} · {etiquetaRol(perfil)}
         </span>
-        <button className="link-fino" onClick={onSalir}>
+        <button className="barra-salir" onClick={onSalir}>
           Salir
         </button>
       </span>
