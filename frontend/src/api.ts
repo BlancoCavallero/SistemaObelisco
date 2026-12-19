@@ -92,9 +92,13 @@ export const api = {
     enviar<Perfil>("/api/auth/login/", { username, password }),
   logout: () => enviar<void>("/api/auth/logout/", {}),
   categorias: () => pedir<Categoria[]>("/api/categorias/"),
+  crearCategoria: (nombre: string) => enviar<Categoria>("/api/categorias/", { nombre }),
   tipos: (categoria?: number) =>
     pedir<Tipo[]>(`/api/tipos/${categoria ? `?categoria=${categoria}` : ""}`),
+  crearTipo: (categoria: number, nombre: string) =>
+    enviar<Tipo>("/api/tipos/", { categoria, nombre }),
   colores: () => pedir<Color[]>("/api/colores/"),
+  crearColor: (etiqueta: string) => enviar<Color>("/api/colores/", { etiqueta }),
   catalogo: (categoria?: string) =>
     pedir<Catalogo>(`/api/catalogo/${categoria ? `?categoria=${encodeURIComponent(categoria)}` : ""}`),
   buscar: (filtros: Record<string, string | number>) => {

@@ -68,6 +68,21 @@
   color: var(--tenue);
 }
 
+.campo {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.campo > .link-fino { justify-self: start; }
+
+.alta-linea {
+  display: grid;
+  gap: 0.5rem;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+}
+
 .formulario input,
 .formulario select {
   font: inherit;
@@ -85,7 +100,7 @@
   border-radius: 8px;
   padding: 0.85rem;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 0.6rem;
 }
 

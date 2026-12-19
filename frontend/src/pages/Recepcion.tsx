@@ -4,6 +4,56 @@ import Barra from "../components/Barra";
 
 type Entrada = "entrada_compra" | "entrada_inventario_inicial";
 
+type Alta = "categoria" | "tipo" | "color";
+
+function AltaEnLinea({
+  etiqueta,
+  valor,
+  ocupado,
+  onCambiar,
+  onCrear,
+  onCancelar,
+}: {
+  etiqueta: string;
+  valor: string;
+  ocupado: boolean;
+  onCambiar: (valor: string) => void;
+  onCrear: () => void;
+  onCancelar: () => void;
+}) {
+  return (
+    <div className="alta-linea">
+      <label>
+        {etiqueta}
+        <input
+          value={valor}
+          autoFocus
+          onChange={(e) => onCambiar(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              onCrear();
+            }
+          }}
+        />
+      </label>
+      <div className="acciones">
+        <button
+          className="secundario"
+          type="button"
+          onClick={onCrear}
+          disabled={ocupado || !valor.trim()}
+        >
+          {ocupado ? "Agregando…" : "Agregar"}
+        </button>
+        <button className="link-fino" type="button" onClick={onCancelar}>
+          Cancelar
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function Recepcion({ perfil, onSalir }: { perfil: Perfil; onSalir: () => void }) {
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [tipos, setTipos] = useState<Tipo[]>([]);
@@ -12,7 +62,15 @@ export default function Recepcion({ perfil, onSalir }: { perfil: Perfil; onSalir
   const [categoria, setCategoria] = useState<number | "">("");
   const [tipo, setTipo] = useState<number | "">("");
   const [color, setColor] = useState("");
-  const [medidas, setMedidas] = useState({ alto_cm: "", ancho_cm: "", largo_cm: "" });
+  const [medidas, setMedidas] = useState({
+    alto_cm: "",
+    ancho_cm: "",
+    largo_cm: "",
+    profundidad_cm: "",
+  });
+
+  const [alta, setAlta] = useState<Alta | null>(null);
+  const [nuevoNombre, setNuevoNombre] = useState("");
 
   const [parecidos, setParecidos] = useState<Producto[] | null>(null);
   const [elegido, setElegido] = useState<Producto | null>(null);
@@ -30,6 +88,8 @@ export default function Recepcion({ perfil, onSalir }: { perfil: Perfil; onSalir
 
   useEffect(() => {
     setTipo("");
+    // Un tipo nuevo pertenece a la categoria anterior: si cambia, se cierra el alta.
+    setAlta((actual) => (actual === "tipo" ? null : actual));
     if (categoria === "") {
       setTipos([]);
       return;
@@ -42,19 +102,80 @@ export default function Recepcion({ perfil, onSalir }: { perfil: Perfil; onSalir
     [tipo, color, medidas],
   );
 
+  function abrirAlta(cual: Alta) {
+    if (cual === "tipo" && categoria === "") {
+      setMensaje(null);
+      setError("Elegí la categoría antes de agregar un tipo nuevo.");
+      return;
+    }
+    setError(null);
+    setMensaje(null);
+    setNuevoNombre("");
+    setAlta(cual);
+  }
+
+  function cerrarAlta() {
+    setAlta(null);
+    setNuevoNombre("");
+  }
+
+  async function crearEnLinea() {
+    const nombre = nuevoNombre.trim();
+    if (!nombre || alta === null) return;
+    if (alta === "tipo" && categoria === "") {
+      setError("Elegí la categoría antes de agregar un tipo nuevo.");
+      return;
+    }
+
+    setOcupado(true);
+    setError(null);
+    setMensaje(null);
+    try {
+      if (alta === "categoria") {
+        const nueva = await api.crearCategoria(nombre);
+        const lista = await api.categorias().catch(() => [nueva]);
+        setCategorias(lista);
+        setCategoria(nueva.id);
+        setMensaje(`Se agregó la categoría "${nueva.nombre}".`);
+      } else if (alta === "tipo") {
+        const nuevo = await api.crearTipo(categoria as number, nombre);
+        const lista = await api.tipos(categoria as number).catch(() => [nuevo]);
+        setTipos(lista);
+        setTipo(nuevo.id);
+        setMensaje(`Se agregó el tipo "${nuevo.nombre}".`);
+      } else {
+        const nuevo = await api.crearColor(nombre);
+        const lista = await api.colores().catch(() => [nuevo]);
+        setColores(lista);
+        setColor(nuevo.valor);
+        setMensaje(`Se agregó el color "${nuevo.etiqueta}".`);
+      }
+      setAlta(null);
+      setNuevoNombre("");
+    } catch (causa) {
+      setError((causa as Error).message);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
   async function buscar() {
     setOcupado(true);
     setError(null);
     setMensaje(null);
     setElegido(null);
     try {
-      const encontrados = await api.buscar({
+      const filtros: Record<string, string | number> = {
         tipo: tipo as number,
         color,
         alto_cm: Number(medidas.alto_cm),
         ancho_cm: Number(medidas.ancho_cm),
         largo_cm: Number(medidas.largo_cm),
-      });
+      };
+      // La profundidad es opcional: sin valor no filtra, para seguir encontrando
+      // articulos cargados antes de que existiera el campo.
+      if (medidas.profundidad_cm) filtros.profundidad_cm = Number(medidas.profundidad_cm);
+      const encontrados = await api.buscar(filtros);
       setParecidos(encontrados);
       if (encontrados.length === 1) setElegido(encontrados[0]);
     } catch (causa) {
@@ -78,6 +199,9 @@ export default function Recepcion({ perfil, onSalir }: { perfil: Perfil; onSalir
           alto_cm: Number(medidas.alto_cm),
           ancho_cm: Number(medidas.ancho_cm),
           largo_cm: Number(medidas.largo_cm),
+          ...(medidas.profundidad_cm
+            ? { profundidad_cm: Number(medidas.profundidad_cm) }
+            : {}),
           modelo: "",
         });
       }
@@ -104,41 +228,94 @@ export default function Recepcion({ perfil, onSalir }: { perfil: Perfil; onSalir
       </header>
 
       <section className="formulario" aria-label="Datos del artículo">
-        <label>
-          Categoría
-          <select value={categoria} onChange={(e) => setCategoria(e.target.value ? Number(e.target.value) : "")}>
-            <option value="">Elegí…</option>
-            {categorias.map((c) => (
-              <option key={c.id} value={c.id}>{c.nombre}</option>
-            ))}
-          </select>
-        </label>
+        <div className="campo">
+          <label>
+            Categoría
+            <select value={categoria} onChange={(e) => setCategoria(e.target.value ? Number(e.target.value) : "")}>
+              <option value="">Elegí…</option>
+              {categorias.map((c) => (
+                <option key={c.id} value={c.id}>{c.nombre}</option>
+              ))}
+            </select>
+          </label>
+          {alta === "categoria" ? (
+            <AltaEnLinea
+              etiqueta="Nueva categoría"
+              valor={nuevoNombre}
+              ocupado={ocupado}
+              onCambiar={setNuevoNombre}
+              onCrear={crearEnLinea}
+              onCancelar={cerrarAlta}
+            />
+          ) : (
+            <button className="link-fino" type="button" onClick={() => abrirAlta("categoria")}>
+              Agregar nueva categoría…
+            </button>
+          )}
+        </div>
 
-        <label>
-          Tipo de artículo
-          <select value={tipo} onChange={(e) => setTipo(e.target.value ? Number(e.target.value) : "")} disabled={!tipos.length}>
-            <option value="">{tipos.length ? "Elegí…" : "Primero la categoría"}</option>
-            {tipos.map((t) => (
-              <option key={t.id} value={t.id}>{t.nombre}</option>
-            ))}
-          </select>
-        </label>
+        <div className="campo">
+          <label>
+            Tipo de artículo
+            <select value={tipo} onChange={(e) => setTipo(e.target.value ? Number(e.target.value) : "")} disabled={!tipos.length}>
+              <option value="">{tipos.length ? "Elegí…" : "Primero la categoría"}</option>
+              {tipos.map((t) => (
+                <option key={t.id} value={t.id}>{t.nombre}</option>
+              ))}
+            </select>
+          </label>
+          {alta === "tipo" ? (
+            <AltaEnLinea
+              etiqueta="Nuevo tipo de artículo"
+              valor={nuevoNombre}
+              ocupado={ocupado}
+              onCambiar={setNuevoNombre}
+              onCrear={crearEnLinea}
+              onCancelar={cerrarAlta}
+            />
+          ) : (
+            <button className="link-fino" type="button" onClick={() => abrirAlta("tipo")}>
+              Agregar nuevo tipo…
+            </button>
+          )}
+        </div>
 
-        <label>
-          Color
-          <select value={color} onChange={(e) => setColor(e.target.value)}>
-            <option value="">Elegí…</option>
-            {colores.map((c) => (
-              <option key={c.valor} value={c.valor}>{c.etiqueta}</option>
-            ))}
-          </select>
-        </label>
+        <div className="campo">
+          <label>
+            Color
+            <select value={color} onChange={(e) => setColor(e.target.value)}>
+              <option value="">Elegí…</option>
+              {colores.map((c) => (
+                <option key={c.valor} value={c.valor}>{c.etiqueta}</option>
+              ))}
+            </select>
+          </label>
+          {alta === "color" ? (
+            <AltaEnLinea
+              etiqueta="Nuevo color"
+              valor={nuevoNombre}
+              ocupado={ocupado}
+              onCambiar={setNuevoNombre}
+              onCrear={crearEnLinea}
+              onCancelar={cerrarAlta}
+            />
+          ) : (
+            <button className="link-fino" type="button" onClick={() => abrirAlta("color")}>
+              Agregar nuevo color…
+            </button>
+          )}
+        </div>
 
         <fieldset className="medidas">
           <legend>Medidas en cm</legend>
-          {(["alto_cm", "ancho_cm", "largo_cm"] as const).map((campo) => (
+          {([
+            ["alto_cm", "Alto"],
+            ["ancho_cm", "Ancho"],
+            ["largo_cm", "Largo"],
+            ["profundidad_cm", "Profundidad (opcional)"],
+          ] as const).map(([campo, etiqueta]) => (
             <label key={campo}>
-              {campo === "alto_cm" ? "Alto" : campo === "ancho_cm" ? "Ancho" : "Largo"}
+              {etiqueta}
               <input
                 type="number"
                 inputMode="numeric"
