@@ -48,7 +48,7 @@ Notas de diseño derivadas (propuesta, validar en implementación):
 | T4 | S1-S4 | inline | Enforcement por rol en backend: permisos DRF por endpoint (empleado: recepción/venta/depósito; jefe: todo menos usuarios) | 83883c3 |
 | T5 | S1-S4 | inline | Frontend: ocultar/bloquear rutas según rol, menú por rol, perfil con rol | c3739ac |
 | T6 | S5 | inline | Modelo `Color` + migración de datos desde COLORES, `Producto.color` a FK, endpoint GET/POST `/api/colores/` (admin/jefe crean), tests | b23d5b8 |
-| T7 | S5 | inline | UI: alta de color y categoría/tipo en línea desde Recepción y sección de gestión | |
+| T7 | S5 | inline | UI: alta de color y categoría/tipo en línea desde Recepción y sección de gestión | c5de48f |
 | T8 | S6 | inline | `profundidad_cm` opcional: modelo, migración, serializers, cadena de medidas, formularios frontend, tests | b23d5b8 |
 | T9 | S7 | inline | Extracción de datos de `docs/catalogos/` (PDFs + imagen de WhatsApp con OCR/visión) a dataset estructurado | e55d3c2 |
 | T10 | S7 | inline | Management command `cargar_catalogo` idempotente: categorías/tipos/colores/productos/precios de lista desde el dataset; corrido en dev | |
@@ -118,3 +118,8 @@ publicación sigue siendo decisión del usuario y, por tamaño, va como PR encad
   afloja el modelo.
 
 **Slice 4 cerrado en `e55d3c2`** (T6 + T8 + T9, más `6738474`): próximo slice T7 + T10.
+- **L13** (2026-12-19) — T7 commiteada (`c5de48f`), verificado con `npm run build`. Alcance de
+  "sección de gestión": se resuelve con el alta en línea desde Recepción (S5 pide poder agregar
+  colores y categorías cuando hacen falta). Renombrar, desactivar u ordenar colores y categorías
+  no tiene endpoint ni pedido: queda como mejora futura, junto con el mensaje de duplicado en
+  inglés que hoy da DRF para categoría y tipo (colores sí responde en español).
