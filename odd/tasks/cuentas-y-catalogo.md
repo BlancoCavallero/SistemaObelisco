@@ -3,6 +3,9 @@
 Roles de usuario con enforcement, colores y categorías extensibles, medida opcional de
 profundidad, y carga inicial de la base desde los catálogos del proveedor.
 
+Estado: **cerrada** (2026-12-19). T1–T11 hechas, 354 tests verdes, ruff limpio y build del
+frontend OK.
+
 ## Specs
 
 Citas verbatim del pedido del usuario (2026-11-19) y de las respuestas a clarificaciones.
@@ -51,8 +54,8 @@ Notas de diseño derivadas (propuesta, validar en implementación):
 | T7 | S5 | inline | UI: alta de color y categoría/tipo en línea desde Recepción y sección de gestión | c5de48f |
 | T8 | S6 | inline | `profundidad_cm` opcional: modelo, migración, serializers, cadena de medidas, formularios frontend, tests | b23d5b8 |
 | T9 | S7 | inline | Extracción de datos de `docs/catalogos/` (PDFs + imagen de WhatsApp con OCR/visión) a dataset estructurado | e55d3c2 |
-| T10 | S7 | inline | Management command `cargar_catalogo` idempotente: categorías/tipos/colores/productos/precios de lista desde el dataset; corrido en dev | |
-| T11 | S1-S7 | inline | Docs: actualizar `docs/relevamiento/mvp.md` (item 8, 3 roles), diseño y pendientes; cerrar feature | |
+| T10 | S7 | inline | Management command `cargar_catalogo` idempotente: categorías/tipos/colores/productos/precios de lista desde el dataset; corrido en dev | a972681 |
+| T11 | S1-S7 | inline | Docs: actualizar `docs/relevamiento/mvp.md` (item 8, 3 roles), diseño y pendientes; cerrar feature | a6bdf44 |
 
 ## Log
 
@@ -123,3 +126,21 @@ publicación sigue siendo decisión del usuario y, por tamaño, va como PR encad
   colores y categorías cuando hacen falta). Renombrar, desactivar u ordenar colores y categorías
   no tiene endpoint ni pedido: queda como mejora futura, junto con el mensaje de duplicado en
   inglés que hoy da DRF para categoría y tipo (colores sí responde en español).
+- **L14** (2026-12-19) — T10 commiteada (`a972681`): `cargar_catalogo` con `--archivo` y
+  `--dry-run`. Corrida real en dev: la primera pasada creó 1 categoría, 14 tipos, 1 color
+  (`sin-especificar`) y 18 productos; la segunda creó 0. La base de dev queda con 33 productos
+  (15 del seed demo + 18 del catálogo) y 16 colores.
+- **L15** (2026-12-19) — Cierre: T1–T11 hechas. Verificación final: 354 tests verdes, ruff
+  limpio, `makemigrations --check` sin cambios, `manage.py check` OK, `npm run build` OK.
+  Queda sin publicar: la rama `develop` va 16 commits adelante de `origin/main` (3.589 líneas),
+  y el push/PR/merge es decisión del usuario; por tamaño va como PR encadenado por slices.
+
+## Pendientes que deja esta feature (fuera de su alcance)
+
+- Renombrar/desactivar colores y categorías (hoy solo se crean).
+- Mensaje de duplicado en inglés de DRF para categoría y tipo.
+- Los 14 productos del catálogo sin medidas completas: se cargan cuando se midan en el local.
+- Del MVP siguen abiertas R4/R19 (devoluciones y cambios), R16 (documento para el contador,
+  espera Q4), R24 (subida de imágenes), R26 (baja lógica desde la app), R27 (devolución a
+  proveedor), R14 (medir el tiempo de carga), R12 (localidad como entidad) y R7 (roadmap);
+  Q3 (consignación) sigue sin responder.

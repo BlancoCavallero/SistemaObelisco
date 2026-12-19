@@ -142,7 +142,7 @@ sostienen el estado; sin commit, la fila es documentación o no está hecha.
 | R19 | Devoluciones y cambios: movimiento con estado + ajuste de cuenta | S20, A18 | parcial: falta circuito y política | `3e12e27` |
 | R20 | Identidad de producto: ID compartido, búsqueda antes de crear, control de duplicados | S24, A19 | hecho | `3e12e27` `3e31340` `9ff164a` |
 | R21 | Venta en cuotas: plan, vencimientos, saldo | S23 | hecho | `d9cfaba` `08e14c6` `51a61e4` |
-| R22 | Usuarios y roles: uno por empleado, dos roles, desactivar sin borrar | S39, A24-A26 | hecho | `73d88e3` `648eeb1` |
+| R22 | Usuarios y roles: uno por empleado, tres roles (admin único, jefe, empleado), desactivar sin borrar | S39, S1, A24-A26 | hecho | `73d88e3` `648eeb1` `6e446d8` `8912c93` `83883c3` `c3739ac` |
 | R23 | Aplicación web: responsive, sesión persistente por dispositivo | S40, A23, A25 | hecho | `3e12e27` `3897a57` `539a360` |
 | R24 | Imágenes de producto: subida desde celular, asociadas al artículo | S45, A30 | parcial: modelo sí, falta subida | `3e12e27` `9fc57e6` |
 | R25 | Carga progresiva del stock: entrada sin compra, sin evento de conteo | S41, A27 | hecho | `3e31340` `9ff164a` |
@@ -252,3 +252,12 @@ del negocio ya esta validado". R8 deja de estar bloqueada y pasa a `hecho`: el r
 queda cerrado contra el negocio, no solo contra el desarrollador. Se reconcilian de paso dos
 filas que habían quedado viejas contra el código: R3 ("falta el conteo") la cierra R15 y R10
 ("entrega sin marcar") la cierra R32.
+
+**L22 — Cerrada la feature `cuentas-y-catalogo` (2026-12-19):** tres roles con enforcement en
+backend y frontend (admin único que se transfiere, jefe sin gestión de usuarios, empleado con
+recepción, venta y stock), color como dato con alta en línea, `profundidad_cm` opcional y
+catálogo inicial cargado desde los catálogos de fábrica (`cargar_catalogo`). Detalle en
+`odd/tasks/cuentas-y-catalogo.md` (T1–T11, L1–L15). Sigue abierto del MVP: R4/R19 devoluciones,
+R16 documento para el contador (espera Q4), R24 subida de imágenes, R26 baja lógica desde la
+app, R27 devolución a proveedor, R14 medir el tiempo de carga, R12 localidad como entidad y R7
+roadmap; Q3 (consignación) sin responder.
