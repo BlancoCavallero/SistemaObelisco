@@ -2,8 +2,8 @@
 
 Sistema de gestión de stock para una empresa familiar multi-rubro (muebles, electrodomésticos,
 decoración, colchones, sillones, artículos de verano, oficina).
-Estado: **MVP implementado y desplegado** (release v0.8.0). El relevamiento está cerrado salvo
-R8 (validación del negocio). Documentación: `docs/relevamiento/`.
+Estado: **MVP implementado y desplegado** (release v0.9.1). El relevamiento está cerrado: el
+alcance fue validado por el negocio (R8, ver L21). Documentación: `docs/relevamiento/`.
 
 ## Specs
 
@@ -123,14 +123,14 @@ sostienen el estado; sin commit, la fila es documentación o no está hecha.
 |----|-------|-------|--------|-----------|
 | R1 | Placares y amoblamientos de cocina: ¿se fabrican o se encargan? | S4 | respondida (D12) | `7c332cf` |
 | R2 | Catálogo: categoría, tipo, color, medidas + discriminante de producto | S11 | hecho (H13 respondida) | `3e31340` `3897a57` `9ff164a` |
-| R3 | Dinámica de stock: entradas, estados, toma de inventario | S1, S12 | parcial: falta el conteo | `3e12e27` `92d6f25` |
+| R3 | Dinámica de stock: entradas, estados, toma de inventario | S1, S12 | hecho: el conteo lo cierra R15 | `3e12e27` `92d6f25` `a1b2ac4` |
 | R4 | Circuito de venta: seña, cambios, devoluciones | S1 | parcial: falta devolución | `d9cfaba` `d91ca5a` |
 | R5 | Compras y proveedores | S1, S57 | hecho | `3e31340` `4e14e65` `dcac8b5` |
 | R6 | No funcionales: hardware, hosting, presupuesto, mantenimiento | S1, S2 | hecho | `9a2c976` `59becb9` `7a5bb68` `8952ed9` |
 | R7 | Consolidar alcance + MVP + roadmap | S1–S3 | parcial: falta el roadmap | `7c332cf` |
-| R8 | Validar el alcance con el negocio | S3 | **bloqueado**: espera al negocio | — |
+| R8 | Validar el alcance con el negocio | S3 | hecho: el negocio validó el alcance (L21) | — |
 | R9 | Precios: lista de fábrica, margen por rubro, vigencia, 5% efectivo | S1, S30, S32 | hecho | `6fc61ba` `35dcffb` `0193607` `22981eb` |
-| R10 | Entrega y logística: rutas fijas, carga mínima, armado | S1, S18 | parcial: armado sí, entrega sin marcar | `92d6f25` `11daff5` |
+| R10 | Entrega y logística: rutas fijas, carga mínima, armado | S1, S18 | hecho: la entrega se marca con R32 | `92d6f25` `11daff5` `fc45f4b` |
 | R11 | Cuenta corriente: vencimientos, mora, estado de cuenta | S1, S23, S29 | hecho | `08e14c6` `51a61e4` |
 | R12 | Zona de influencia y ubicación del local | S1, S21, S36 | parcial: la localidad no es entidad | `d9cfaba` |
 | R13 | ~~Sistema de stock incumbente~~ | — | descartada (D1) | `7c332cf` |
@@ -246,3 +246,9 @@ próxima tarea de R32, no un defecto del conteo.
 
 Límite de slice acumulado: 9 commits, ~1150 líneas. R15 y R32 están terminados y verificados;
 lo que falta para publicar es el gate, no el código.
+
+**L21 — El alcance del negocio queda validado (2026-12-19):** pedido del usuario: "el alcance
+del negocio ya esta validado". R8 deja de estar bloqueada y pasa a `hecho`: el relevamiento
+queda cerrado contra el negocio, no solo contra el desarrollador. Se reconcilian de paso dos
+filas que habían quedado viejas contra el código: R3 ("falta el conteo") la cierra R15 y R10
+("entrega sin marcar") la cierra R32.
